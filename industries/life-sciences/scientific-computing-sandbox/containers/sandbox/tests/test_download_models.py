@@ -92,7 +92,8 @@ def test_rejects_invalid_lock_entries(tmp_path: Path, served: dict[str, bytes], 
         dl.download(_lock(tmp_path, {"a": b"x"}, **overrides), tmp_path / "hub")
 
 
-def test_follows_redirects_only_to_https() -> None:
-    handler = dl.HttpsOnlyRedirects()
-    with pytest.raises(dl.urllib.error.HTTPError, match="non-https"):
-        handler.redirect_request(None, None, 302, "Found", {}, "http://cdn.example.com/file")
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "http://example.com/", "ftp://example.com/", "data:,x"])
+def test_opener_fetches_only_https(url: str) -> None:
+    """No file, ftp, data or http handler: these fail before any request, and so do redirects to them."""
+    with pytest.raises(dl.urllib.error.URLError, match="unknown url type"):
+        dl.https_only_opener().open(url, timeout=1)

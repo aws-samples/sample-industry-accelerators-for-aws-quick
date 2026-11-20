@@ -362,9 +362,33 @@ def read_models_lock(path: Path) -> list[dict[str, Any]]:
     return json.loads(path.read_text())["models"]
 
 
+def https_only_opener() -> urllib.request.OpenerDirector:
+    """An opener that can fetch only https URLs (and follow redirects only to https URLs).
+
+    urlopen() also installs the file, ftp, data and http handlers; this opener has none of them, so any other scheme
+    fails with "unknown url type". download-models.py builds the same opener for the image build.
+    """
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        # Honors HTTPS_PROXY, as urlopen() does.
+        urllib.request.ProxyHandler(),
+        urllib.request.UnknownHandler(),
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
+HF_OPENER = https_only_opener()
+
+
 def _hf_get(path: str) -> bytes:
-    # HF_ENDPOINT is a fixed https URL and `path` is built from validated repository IDs, revisions and file paths.
-    with urllib.request.urlopen(f"{HF_ENDPOINT}/{path}", timeout=120) as response:  # nosec B310
+    # HF_OPENER fetches only https URLs; HF_ENDPOINT is fixed and `path` is built from validated repository IDs,
+    # revisions and file paths.
+    with HF_OPENER.open(f"{HF_ENDPOINT}/{path}", timeout=120) as response:
         return response.read()
 
 

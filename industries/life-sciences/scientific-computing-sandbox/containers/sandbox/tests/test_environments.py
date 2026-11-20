@@ -171,6 +171,12 @@ def test_rejects_invalid_model_definitions(tmp_path, monkeypatch, models, messag
         envs._load(layer_dir)
 
 
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "http://example.com/", "ftp://example.com/", "data:,x"])
+def test_hub_opener_fetches_only_https(url) -> None:
+    with pytest.raises(envs.urllib.error.URLError, match="unknown url type"):
+        envs.HF_OPENER.open(url, timeout=1)
+
+
 def test_model_lock_rejects_licenses_outside_the_allowlist(monkeypatch) -> None:
     info = {"sha": "a" * 40, "gated": False, "tags": ["license:cc-by-nc-4.0"], "siblings": []}
     monkeypatch.setattr(envs, "_hf_get", lambda path: json.dumps(info).encode())

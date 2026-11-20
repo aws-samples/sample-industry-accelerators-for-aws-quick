@@ -22,7 +22,6 @@ import os
 import re
 import sys
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -38,16 +37,27 @@ ATTEMPTS = 3
 TIMEOUT_S = 120
 
 
-class HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
-    """The Hub redirects large files to its CDN; follow redirects only to https URLs."""
+def https_only_opener() -> urllib.request.OpenerDirector:
+    """An opener that can fetch only https URLs, and follow redirects (the Hub's CDN) only to https URLs.
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ANN001, ANN201
-        if urllib.parse.urlsplit(newurl).scheme != "https":
-            raise urllib.error.HTTPError(newurl, code, "refusing a redirect to a non-https URL", headers, fp)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+    build_opener() and urlopen() also install the file, ftp, data and http handlers; this opener has none of them, so
+    any other scheme fails with "unknown url type".
+    """
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        # Honors HTTPS_PROXY, as urlopen() does.
+        urllib.request.ProxyHandler(),
+        urllib.request.UnknownHandler(),
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
+    return opener
 
 
-OPENER = urllib.request.build_opener(HttpsOnlyRedirects)
+OPENER = https_only_opener()
 
 
 def validate(models: list[dict[str, Any]]) -> None:
@@ -76,8 +86,8 @@ def fetch(url: str, dest: Path, size: int, sha256: str) -> None:
     for attempt in range(1, ATTEMPTS + 1):
         digest, received = hashlib.sha256(), 0
         try:
-            # The URL starts with the fixed https HF_ENDPOINT; redirects stay on https.
-            with OPENER.open(url, timeout=TIMEOUT_S) as response, open(partial, "wb") as out:  # nosec B310
+            # OPENER fetches only https URLs, and the URL starts with the fixed HF_ENDPOINT.
+            with OPENER.open(url, timeout=TIMEOUT_S) as response, open(partial, "wb") as out:
                 while chunk := response.read(CHUNK_BYTES):
                     digest.update(chunk)
                     received += len(chunk)
