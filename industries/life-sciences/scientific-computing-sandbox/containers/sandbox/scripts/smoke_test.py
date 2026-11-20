@@ -161,8 +161,9 @@ clusters = adata.obs["leiden"].nunique()
 assert clusters >= 3, clusters
 print("leiden clusters", clusters, "umap", adata.obsm["X_umap"].shape)
 """,
-    # Every baked-in model, zero-shot, on three synthetic hourly series.
-    "timeseries": NO_NETWORK
+    # Every baked-in model with network access blocked: each forecasting model zero-shot on three synthetic hourly
+    # series, then TabICL in context next to LightGBM for a classification and a regression table.
+    "autogluon": NO_NETWORK
     + """
 import numpy as np, pandas as pd
 from autogluon.timeseries import TimeSeriesDataFrame, TimeSeriesPredictor
@@ -188,12 +189,7 @@ best = board.iloc[0]
 assert best["score_test"] > -1, board
 forecast = predictor.predict(train)
 assert forecast.shape[0] == 72 and "0.9" in forecast.columns, forecast.columns
-print("models", len(board), "best", best["model"], "MASE", round(-best["score_test"], 3))
-""",
-    # TabICL in context, next to LightGBM, for a classification and a regression table.
-    "tabular": NO_NETWORK
-    + """
-import pandas as pd
+summary = f"forecast: {len(board)} models, best {best['model']} MASE {-best['score_test']:.3f}"
 from autogluon.tabular import TabularPredictor
 from sklearn.datasets import make_classification, make_regression
 results = []
@@ -209,7 +205,7 @@ for problem, (x, y) in {
     results.append(f"{problem} {board.iloc[0]['model']} {board.iloc[0]['score_test']:.3f}")
     if problem == "binary":
         assert board.set_index("model").loc["TabICL", "score_test"] > 0.8, board
-print("; ".join(results))
+print(summary + "; tables: " + "; ".join(results))
 """,
 }
 

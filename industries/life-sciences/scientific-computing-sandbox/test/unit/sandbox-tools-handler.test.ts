@@ -82,13 +82,14 @@ describe('sandbox tools Lambda', () => {
   });
 
   test('list_environments lists the pretrained models of environments that have them', () => {
-    const result = describeEnvironments(['timeseries', 'tabular', 'chem']) as {
+    const result = describeEnvironments(['autogluon', 'chem']) as {
       environments: { id: string; models?: { repo: string; summary: string; license: string }[] }[];
     };
     const byId = Object.fromEntries(result.environments.map((e) => [e.id, e]));
-    expect(byId.timeseries.models!.map((m) => m.repo)).toEqual(expect.arrayContaining(['autogluon/chronos-2', 'Datadog/Toto-2.0-22m']));
-    expect(byId.tabular.models!.map((m) => m.repo)).toEqual(['jingang/TabICL']);
-    for (const model of [...byId.timeseries.models!, ...byId.tabular.models!]) {
+    expect(byId.autogluon.models!.map((m) => m.repo)).toEqual(
+      expect.arrayContaining(['autogluon/chronos-2', 'Datadog/Toto-2.0-22m', 'jingang/TabICL']),
+    );
+    for (const model of byId.autogluon.models!) {
       expect(model.summary).not.toHaveLength(0);
       expect(['apache-2.0', 'bsd-3-clause', 'mit']).toContain(model.license);
     }

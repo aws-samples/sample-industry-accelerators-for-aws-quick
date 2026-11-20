@@ -14,7 +14,7 @@
 #
 #     base -> env-general -> env-chem, env-dicom, env-vcf, env-rnaseq, env-multiomics
 #                         -> env-scbase -> env-sctraj
-#          -> env-agbase  -> env-timeseries, env-tabular
+#          -> env-agbase  -> env-autogluon
 #
 # An environment with pretrained models also gets a Hugging Face Hub cache at /opt/models/hub, downloaded in a
 # models-<id> stage and checked against environments/<id>/models.lock (download-models.py), which sandboxed code reads
@@ -110,27 +110,16 @@ RUN --mount=type=bind,from=tools,target=/tools \
 
 # Pretrained weights, one stage per environment that has models. The stage has network access during the build; only
 # the checked cache is copied into the environment, root-owned and read-only to the sandbox user.
-FROM python-base AS models-timeseries
+FROM python-base AS models-autogluon
 RUN --mount=type=bind,source=download-models.py,target=/tmp/download-models.py \
-    --mount=type=bind,source=environments/timeseries/models.lock,target=/tmp/models.lock \
-    python /tmp/download-models.py /tmp/models.lock /models
-
-FROM python-base AS models-tabular
-RUN --mount=type=bind,source=download-models.py,target=/tmp/download-models.py \
-    --mount=type=bind,source=environments/tabular/models.lock,target=/tmp/models.lock \
+    --mount=type=bind,source=environments/autogluon/models.lock,target=/tmp/models.lock \
     python /tmp/download-models.py /tmp/models.lock /models
 
 # The weights go below the packages, so a change to this layer's packages does not rebuild or re-push them.
-FROM env-agbase AS env-timeseries
-COPY --from=models-timeseries /models /opt/models/hub
+FROM env-agbase AS env-autogluon
+COPY --from=models-autogluon /models /opt/models/hub
 RUN --mount=type=bind,from=tools,target=/tools \
-    --mount=type=bind,source=environments/timeseries/requirements.txt,target=/tmp/requirements.txt \
-    /tools/install-environment.sh
-
-FROM env-agbase AS env-tabular
-COPY --from=models-tabular /models /opt/models/hub
-RUN --mount=type=bind,from=tools,target=/tools \
-    --mount=type=bind,source=environments/tabular/requirements.txt,target=/tmp/requirements.txt \
+    --mount=type=bind,source=environments/autogluon/requirements.txt,target=/tmp/requirements.txt \
     /tools/install-environment.sh
 
 # ---------------------------------------------------------------------------------------------------------------------

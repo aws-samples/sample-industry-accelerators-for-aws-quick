@@ -241,7 +241,7 @@ autogluon-tabular==1.6.3 \
 autogluon-timeseries==1.6.3 \
     --hash=sha256:4121f8f1f6e9401b53fdaa194531fe1b7f7d39f4d4ab27750fbd6ea497cefcf3 \
     --hash=sha256:8bcfaa7075d50507681fc5f7e0c3bb13503c94a6c63754992aa5f752654f6973
-    # via sandbox-env-timeseries (environments/timeseries/pyproject.toml)
+    # via sandbox-env-autogluon (environments/autogluon/pyproject.toml)
 boto3==1.44.7 \
     --hash=sha256:15fac273416d37cd5e3f0c02b33fd8d7f27d3e64c5f64b911f8b953772302609 \
     --hash=sha256:cc19922a2db90ac98f259b5290e08fcf7143a314eb6b2e430afec26a5d1f4e10
@@ -478,7 +478,7 @@ chronos-forecasting==2.3.2 \
     --hash=sha256:0f0d9a1972f252d6cf584b9fa749bd1b389b3c1cf05a889c4130cb10652c2117 \
     --hash=sha256:910b0891310b74598a937bb9fe8447ea16393bcc2e1ad8d328c1f8099f909201
     # via
-    #   sandbox-env-timeseries (environments/timeseries/pyproject.toml)
+    #   sandbox-env-autogluon (environments/autogluon/pyproject.toml)
     #   autogluon-timeseries
 click==8.5.1 \
     --hash=sha256:8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37 \
@@ -613,6 +613,7 @@ einops==0.8.2 \
     # via
     #   autogluon-timeseries
     #   chronos-forecasting
+    #   tabicl
 filelock==4.2.12 \
     --hash=sha256:21decfec02f116ed4c954433cdb31f28c3b346b784543177b6d7059da2702ee9 \
     --hash=sha256:7e7da24d3ac39268b0f156e56870001de44886318f092f9d851e692f7114d6dd
@@ -955,6 +956,7 @@ huggingface-hub==1.33.0 \
     #   accelerate
     #   autogluon-timeseries
     #   peft
+    #   tabicl
     #   tokenizers
     #   transformers
 idna==3.20 \
@@ -1747,6 +1749,7 @@ numpy==2.4.6 \
     #   scipy
     #   statsforecast
     #   statsmodels
+    #   tabicl
     #   tensorboard
     #   torchmetrics
     #   transformers
@@ -2200,6 +2203,7 @@ psutil==7.2.2 \
     #   accelerate
     #   autogluon-common
     #   peft
+    #   tabicl
 pyarrow==24.0.0 \
     --hash=sha256:02b001b3ed4723caa44f6cd1af2d5c86aa2cf9971dacc2ffa55b21237713dfba \
     --hash=sha256:04920d6a71aabd08a0417709efce97d45ea8e6fb733d9ca9ecffb13c67839f68 \
@@ -2723,6 +2727,7 @@ scikit-learn==1.9.1 \
     #   autogluon-features
     #   autogluon-tabular
     #   mlforecast
+    #   tabicl
 scipy==1.15.3 \
     --hash=sha256:05dc6abcd105e1a29f95eada46d4a3f251743cfd7d3ae8ddb4088047f24ea477 \
     --hash=sha256:06efcba926324df1696931a57a176c80848ccd67ce6ad020c810736bfd58eb1c \
@@ -2782,6 +2787,7 @@ scipy==1.15.3 \
     #   scikit-learn
     #   statsforecast
     #   statsmodels
+    #   tabicl
     #   xgboost-cpu
 sentencepiece==0.2.3 \
     --hash=sha256:016218e381da4c492323f2d7959012338795a2fb2dfccf14a2bc421c1b040612 \
@@ -2949,7 +2955,7 @@ statsforecast==2.0.3 \
     --hash=sha256:e1a94761152016c931cd3207b2295e1235e18ba0523f5010aa14de339ef704e4 \
     --hash=sha256:e5973cb0fc82f2dbc03f7e0a744daff15fb7e58f726d0ba620691185d9119840
     # via
-    #   sandbox-env-timeseries (environments/timeseries/pyproject.toml)
+    #   sandbox-env-autogluon (environments/autogluon/pyproject.toml)
     #   autogluon-timeseries
 statsmodels==0.15.0 \
     --hash=sha256:04e65ee05475aeceb9cb954cf96c0f9361b9cdfd497b8aae47afbab0c7c786dd \
@@ -3014,6 +3020,10 @@ sympy==1.14.0 \
     # via
     #   -r environments/agbase/requirements.txt
     #   torch
+tabicl==2.1.1 \
+    --hash=sha256:7abdb1fa878e7a1edfa1c6606bf4189e9cccc20935e8011d7e690f4693c9c5c5 \
+    --hash=sha256:cb4405cc93335c688bc9bcb703c7944032fcf542b43ebb66820f1a5acb5651b1
+    # via sandbox-env-autogluon (environments/autogluon/pyproject.toml)
 tensorboard==2.21.0 \
     --hash=sha256:7279316dcb6bd5bc391d623dea841531299cde1887310e8133bc34a996d32255
     # via autogluon-timeseries
@@ -3102,6 +3112,7 @@ torch==2.13.0+cpu \
     #   peft
     #   pytorch-lightning
     #   safetensors
+    #   tabicl
     #   torchmetrics
 torchmetrics==1.9.0 \
     --hash=sha256:a488609948600df52d3db4fcdab02e62aab2a85ef34da67037dc3e65b8512faa \
@@ -3124,6 +3135,7 @@ tqdm==4.70.1 \
     #   peft
     #   pytorch-lightning
     #   statsforecast
+    #   tabicl
     #   transformers
 transformers==5.14.1 \
     --hash=sha256:60d196c27781eacf8637e2b533f517582907ad6f9ae142046d6b69431a5b2173 \

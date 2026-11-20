@@ -35,10 +35,10 @@ Call `sandbox___list_environments` once per conversation and choose the environm
 | Differential expression from a bulk RNA-seq counts matrix | `rnaseq` |
 | Batch correction, MOFA+ factors, GSEA and over-representation against gene sets you supply, machine learning | `multiomics` |
 | Single-cell QC, clustering, UMAP, marker genes, RNA velocity, cell fate, spatial statistics | `sctraj` |
-| Forecasting one or many time series (zero-shot with Chronos-2, with covariates and quantiles), backtests, classical forecasters | `timeseries` |
-| Classification or regression on a table (in-context with TabICL, or AutoML with gradient-boosted trees), feature importance | `tabular` |
+| Forecasting one or many time series (zero-shot with Chronos-2, with covariates and quantiles), backtests, classical forecasters | `autogluon` |
+| Classification or regression on a table (in-context with TabICL, or AutoML with gradient-boosted trees), feature importance | `autogluon` |
 
-Every environment also has NumPy, pandas and SciPy. `timeseries` and `tabular` include the weights of the pretrained models that `sandbox___list_environments` lists for them; load those by their Hugging Face IDs or through AutoGluon's defaults and presets, and no others. If no environment has a package the task needs, say so; do not try to install packages, and do not rewrite a library's algorithm from scratch without telling the user.
+Every environment also has NumPy, pandas and SciPy. `autogluon` includes the weights of the pretrained models that `sandbox___list_environments` lists for it; load those by their Hugging Face IDs or through AutoGluon's defaults and presets, and no others. If no environment has a package the task needs, say so; do not try to install packages, and do not rewrite a library's algorithm from scratch without telling the user.
 
 ## Procedure
 
@@ -69,7 +69,7 @@ Every environment also has NumPy, pandas and SciPy. `timeseries` and `tabular` i
 
 ## Limitations
 
-- **No internet access.** Code cannot download data, call web APIs (PubChem, ChEMBL, MyGene.info, Enrichr, Ensembl) or fetch example datasets (`scanpy.datasets`) or pretrained models other than those included in `timeseries` and `tabular`; such calls fail with a name resolution error. Get the data with other tools, or ask the user for it, and write it to the sandbox. For enrichment, write the gene sets as a GMT file and pass its path to GSEApy. Map gene identifiers before the data reaches the sandbox.
+- **No internet access.** Code cannot download data, call web APIs (PubChem, ChEMBL, MyGene.info, Enrichr, Ensembl) or fetch example datasets (`scanpy.datasets`) or pretrained models other than those included in `autogluon`; such calls fail with a name resolution error. Get the data with other tools, or ask the user for it, and write it to the sandbox. For enrichment, write the gene sets as a GMT file and pass its path to GSEApy. Map gene identifiers before the data reaches the sandbox.
 - Each sandbox has 2 vCPU and 8 GB of memory and no GPU. Files are lost after an hour without tool calls in that environment, and at the latest 8 hours after the sandbox started.
 - Inline file transfer is limited to 1 MiB per call. There is no upload from or download to the user's computer or S3.
 - No R (so no SingleR or Seurat), and no alignment or variant-calling tools (BWA, GATK, STAR, VEP). Run those pipelines as AWS HealthOmics workflows.

@@ -100,8 +100,8 @@ Run `make test-container` for each affected environment (or
 ## Environments, catalog and image
 
 - Layers form trees. Most build on `general`; `agbase` (CPU-only PyTorch
-  and AutoGluon Tabular, not deployed) is a second root for `timeseries` and
-  `tabular`, because AutoGluon 1.6 requires pandas<2.4 and `general` pins
+  and AutoGluon Tabular, not deployed) is a second root for `autogluon`,
+  because AutoGluon 1.6 requires pandas<2.4 and `general` pins
   pandas 3. Start a new root only for such a conflict. Roots that are
   deployed sort first, so `general` stays the first catalog entry.
 - Each layer's own packages are exactly pinned in
@@ -160,12 +160,12 @@ Run `make test-container` for each affected environment (or
 - Keep the base image pinned by digest, the process non-root (uid 10001), and
   every image `linux/arm64` and under AgentCore Runtime's compressed image
   limit for the platform version (2 GB on V1; `make image-report` measures
-  the compressed size). `timeseries` is the largest, about 3.6 GB
-  uncompressed and 1.6 GB compressed, then `tabular` (2.3 GB and 0.8 GB);
-  most of it is PyTorch and model weights, so check the size before adding
-  a model. Measure a model's speed on 2 vCPU before adding it: Mitra was
-  dropped from `tabular` because its bfloat16 inference took 247 s for a
-  300-row fit and 200-row prediction on a deployed sandbox (TabICL: 7.3 s). Keep one
+  the compressed size). `autogluon` is the largest, about 3.8 GB
+  uncompressed and 1.8 GB compressed, close to the V1 limit; most of it is
+  PyTorch and model weights, so check the size before adding a model. Measure
+  a model's speed on 2 vCPU before adding it: Mitra was dropped because its
+  bfloat16 inference took 247 s for a 300-row fit and 200-row prediction on
+  a deployed sandbox (TabICL: 7.3 s). Keep one
   `env-<id>` stage per layer, `FROM env-<parent>` (a pytest checks this), with
   system libraries only in the stage that needs them (`libxrender1`,
   `libxext6` and `libexpat1` for `rdkit.Chem.Draw` in `env-chem`). The server

@@ -1,8 +1,7 @@
-# Shared layer `agbase`: CPU-only PyTorch and AutoGluon Tabular, which the AutoGluon environments (`timeseries`,
-# `tabular`) build on. It is a second root layer, not built on `general`, because AutoGluon 1.6 requires pandas<2.4
-# and `general` pins pandas 3. It is not deployed on its own (`deploy = false`). See environments/general/pyproject.toml
-# for how these files are used; run `make lock` after changing dependencies and `npm run environments:catalog` after
-# changing anything.
+# Shared layer `agbase`: CPU-only PyTorch and AutoGluon Tabular, which the `autogluon` environment builds on. It is a
+# second root layer, not built on `general`, because AutoGluon 1.6 requires pandas<2.4 and `general` pins pandas 3. It
+# is not deployed on its own (`deploy = false`). See environments/general/pyproject.toml for how these files are used;
+# run `make lock` after changing dependencies and `npm run environments:catalog` after changing anything.
 [project]
 name = "sandbox-env-agbase"
 version = "0.1.0"
@@ -13,7 +12,7 @@ dependencies = [
     "numpy==2.4.6",
     # AutoGluon 1.6 requires pandas<2.4.
     "pandas==2.3.3",
-    # statsforecast 2.0.3 (in `timeseries`), the newest release AutoGluon 1.6.3 accepts that publishes Python 3.13
+    # statsforecast 2.0.3 (in `autogluon`), the newest release AutoGluon 1.6.3 accepts that publishes Python 3.13
     # linux/arm64 wheels, requires scipy<1.16.
     "scipy==1.15.3",
     # The CPU-only build from the PyTorch index: PyPI's Linux wheels pull in CUDA, cuDNN, NCCL and Triton.

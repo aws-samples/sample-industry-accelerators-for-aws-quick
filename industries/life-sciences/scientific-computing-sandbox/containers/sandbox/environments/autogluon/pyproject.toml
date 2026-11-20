@@ -1,0 +1,88 @@
+# Sandbox environment `autogluon`, built on the `agbase` layer: AutoGluon time series forecasting and tabular machine
+# learning in one sandbox. See environments/general/pyproject.toml for how these files are used; run `make lock` after
+# changing dependencies or models and `npm run environments:catalog` after changing anything.
+#
+# [[tool.code-sandbox.models]] lists the pretrained weights baked into the image: `make lock` pins each repository's
+# commit and every file's SHA-256 in models.lock, and the image build downloads and checks them (download-models.py).
+# Sandboxed code loads them offline by their Hugging Face IDs. The weights are most of the image, which is close to
+# AgentCore Runtime's 2 GB compressed limit on platform V1: check `make image-report` before adding a model.
+#
+# Mitra is left out: it computes in bfloat16, which is slow on CPU. On a deployed sandbox (2 vCPU, Graviton3-class
+# Neoverse-V1 cores) a 300-row fit and 200-row prediction took 247 s with Mitra and 7.3 s with TabICL, at the same
+# accuracy, and AutoGluon's memory estimate skips Mitra on 8 GB unless ag.max_memory_usage_ratio is raised.
+[project]
+name = "sandbox-env-autogluon"
+version = "0.1.0"
+description = "Time series forecasting and tabular machine learning with AutoGluon. Forecasting: zero-shot probabilistic forecasts from the pretrained Chronos-2, Chronos-Bolt and Toto 2.0 foundation models, plus statistical and tree-based forecasters (ETS, Theta, ARIMA, LightGBM) fit to the user's data and ensembled. Tables: in-context classification and regression with the pretrained TabICL foundation model, and AutoML with LightGBM, CatBoost, XGBoost, random forests and neural networks. Model weights are installed; CPU only."
+license = "MIT-0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "autogluon-timeseries==1.6.3",
+    "chronos-forecasting==2.3.2",
+    # The first release AutoGluon 1.6.3 accepts that publishes Python 3.13 linux/arm64 wheels.
+    "statsforecast==2.0.3",
+    "tabicl==2.1.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.code-sandbox]
+title = "Forecasting and tabular machine learning (AutoGluon)"
+parent = "agbase"
+use-for = [
+    "Zero-shot forecasts of one or many series with Chronos-2, including past and known future covariates: TimeSeriesPredictor(prediction_length=...).fit(train_data, presets=\"chronos2\")",
+    "Probabilistic forecasts (mean and quantiles), backtests with predictor.evaluate and model comparison with predictor.leaderboard",
+    "Ensembles of foundation models with statistical (ETS, Theta, ARIMA) and tree-based (LightGBM) forecasters through the medium_quality, high_quality and best_quality presets",
+    "Classical forecasting directly with StatsForecast (AutoARIMA, AutoETS, AutoTheta)",
+    "In-context classification and regression with the TabICL foundation model, without training (seconds on small tables): TabularPredictor(label=...).fit(train_data, hyperparameters={\"TABICL\": {}})",
+    "Tabular AutoML with gradient-boosted trees (GBM, CAT, XGB), random forests and neural networks, bagging and stacking through presets such as medium_quality and best_quality",
+    "Leaderboards, evaluation metrics, class probabilities (predict_proba) and permutation feature importance",
+]
+notes = [
+    "The sandbox has no internet access. The pretrained models listed for this environment load offline by their Hugging Face IDs (for example hyperparameters={\"Chronos2\": {\"model_path\": \"autogluon/chronos-2\"}}). Other checkpoints are unavailable: Chronos-Bolt Base, Toto-2.0-313m and larger (so the experimental_quality time series preset), and the Mitra, TabPFN, TabDPT and Nori tabular models (so the extreme_quality and tabarena tabular presets). Pass tabular hyperparameters explicitly.",
+    "CPU only (2 vCPU, 8 GB). Zero-shot forecasts and TabICL predictions are fast; fine-tuning (fine_tune=True, used by the high_quality and best_quality time series presets) and large ensembles are slow, so set fit(time_limit=...) and run long fits as background jobs. TabICL's prediction time grows with the training rows: sample large tables.",
+    "Time series input is a long-format table with an item ID, a timestamp and the target column: TimeSeriesDataFrame.from_data_frame(df, id_column=..., timestamp_column=...).",
+    "AutoGluon saves predictors under AutogluonModels/ in the working directory; pass path=... to choose another directory.",
+]
+
+[tool.code-sandbox.packages]
+autogluon-timeseries = { import = "autogluon.timeseries", summary = "TimeSeriesPredictor and TimeSeriesDataFrame: forecasting with foundation, statistical, tree-based and deep learning models, ensembles and backtests" }
+chronos-forecasting = { import = "chronos", summary = "Chronos-2 and Chronos-Bolt pipelines (Chronos2Pipeline, BaseChronosPipeline) for direct use without AutoGluon" }
+statsforecast = { import = "statsforecast", summary = "Fast statistical forecasting models (AutoARIMA, AutoETS, AutoTheta, MSTL)" }
+tabicl = { import = "tabicl", summary = "TabICL in-context classifier and regressor (AutoGluon model TABICL; TabICLClassifier and TabICLRegressor without AutoGluon)" }
+
+[[tool.code-sandbox.models]]
+repo = "autogluon/chronos-2"
+files = ["README.md", "config.json", "model.safetensors"]
+summary = "Chronos-2 (120M parameters): the default Chronos2 model and the chronos2 preset; covariates and cross-series learning, contexts up to 8,192 steps"
+
+[[tool.code-sandbox.models]]
+repo = "autogluon/chronos-2-small"
+files = ["README.md", "config.json", "model.safetensors"]
+summary = "Chronos-2 Small (28M parameters): the chronos2_small preset and the Chronos2 model of the medium_quality, high_quality and best_quality presets"
+
+[[tool.code-sandbox.models]]
+repo = "autogluon/chronos-bolt-small"
+files = ["README.md", "config.json", "model.safetensors"]
+summary = "Chronos-Bolt Small (48M parameters, univariate): the default Chronos model and the bolt_small preset"
+
+[[tool.code-sandbox.models]]
+repo = "autogluon/chronos-bolt-tiny"
+files = ["README.md", "config.json", "model.safetensors"]
+summary = "Chronos-Bolt Tiny (9M parameters, univariate): the bolt_tiny preset"
+
+[[tool.code-sandbox.models]]
+repo = "Datadog/Toto-2.0-22m"
+files = ["README.md", "config.json", "model.safetensors"]
+summary = "Toto 2.0 22M (univariate): the default Toto2 model and the Toto2 model of the high_quality and best_quality presets"
+
+[[tool.code-sandbox.models]]
+repo = "Datadog/Toto-2.0-4m"
+files = ["README.md", "config.json", "model.safetensors"]
+summary = "Toto 2.0 4M (univariate): the Toto2 model of the medium_quality preset"
+
+[[tool.code-sandbox.models]]
+repo = "jingang/TabICL"
+files = ["README.md", "tabicl-classifier-v2-20260212.ckpt", "tabicl-regressor-v2-20260212.ckpt"]
+summary = "TabICL v2 classifier and regressor checkpoints: the TABICL model's defaults"

@@ -41,12 +41,11 @@ def test_layers_form_trees_rooted_at_general_and_agbase() -> None:
         "rnaseq",
         "multiomics",
         "sctraj",
-        "timeseries",
-        "tabular",
+        "autogluon",
     }
     assert not BY_ID["scbase"].deploy and not BY_ID["agbase"].deploy
     assert [item.id for item in envs.lineage(BY_ID["sctraj"], LAYERS)] == ["general", "scbase", "sctraj"]
-    assert [item.id for item in envs.lineage(BY_ID["timeseries"], LAYERS)] == ["agbase", "timeseries"]
+    assert [item.id for item in envs.lineage(BY_ID["autogluon"], LAYERS)] == ["agbase", "autogluon"]
 
 
 @pytest.mark.parametrize("layer", LAYERS, ids=lambda layer: layer.id)
@@ -122,12 +121,11 @@ def test_rejects_unsafe_index_sources(uv, message) -> None:
 MODEL_LAYERS = [layer for layer in LAYERS if layer.models]
 
 
-def test_models_are_baked_only_into_the_autogluon_environments() -> None:
-    assert {layer.id for layer in MODEL_LAYERS} == {"timeseries", "tabular"}
-    assert [m["repo"] for m in BY_ID["tabular"].models] == ["jingang/TabICL"]
-    assert {"autogluon/chronos-2", "autogluon/chronos-2-small", "Datadog/Toto-2.0-22m"} <= {
-        m["repo"] for m in BY_ID["timeseries"].models
-    }
+def test_models_are_baked_only_into_the_autogluon_environment() -> None:
+    assert [layer.id for layer in MODEL_LAYERS] == ["autogluon"]
+    repos = [m["repo"] for m in BY_ID["autogluon"].models]
+    assert {"autogluon/chronos-2", "autogluon/chronos-2-small", "Datadog/Toto-2.0-22m", "jingang/TabICL"} <= set(repos)
+    assert not any("mitra" in repo for repo in repos), "Mitra is too slow on CPU; see environments/autogluon"
 
 
 @pytest.mark.parametrize("layer", MODEL_LAYERS, ids=lambda layer: layer.id)
@@ -207,10 +205,13 @@ def test_catalog_lists_versions_from_the_locks() -> None:
     assert {"scanpy", "scvelo", "cellrank", "squidpy"} <= {p["name"] for p in sctraj["packages"]}
     assert "matplotlib" in {p["name"] for p in sctraj["also_installed"]}
     assert [p["name"] for p in by_id["dicom"]["programs"]] == ["dcm2niix"]
-    timeseries = by_id["timeseries"]
-    assert {"torch", "autogluon-tabular", "autogluon-timeseries"} <= {p["name"] for p in timeseries["packages"]}
-    assert timeseries["models"][0]["repo"] == "autogluon/chronos-2" and timeseries["models"][0]["layer"] == "timeseries"
-    assert all(m["license"] == "apache-2.0" for m in timeseries["models"])
+    autogluon = by_id["autogluon"]
+    packages = {p["name"] for p in autogluon["packages"]}
+    assert {"torch", "autogluon-tabular", "autogluon-timeseries", "tabicl"} <= packages
+    assert autogluon["models"][0]["repo"] == "autogluon/chronos-2" and autogluon["models"][0]["layer"] == "autogluon"
+    licenses = {m["repo"]: m["license"] for m in autogluon["models"]}
+    assert licenses.pop("jingang/TabICL") == "bsd-3-clause"
+    assert set(licenses.values()) == {"apache-2.0"}
     assert not by_id["chem"]["models"]
 
 
