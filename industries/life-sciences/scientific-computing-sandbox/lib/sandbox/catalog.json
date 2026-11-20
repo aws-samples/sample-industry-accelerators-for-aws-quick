@@ -44,6 +44,7 @@
         }
       ],
       "programs": [],
+      "models": [],
       "also_installed": [],
       "installed": {
         "numpy": "2.5.4",
@@ -123,6 +124,7 @@
           "layer": "chem"
         }
       ],
+      "models": [],
       "also_installed": [
         {
           "name": "pillow",
@@ -216,6 +218,7 @@
           "layer": "dicom"
         }
       ],
+      "models": [],
       "also_installed": [],
       "installed": {
         "dcm2niix": "1.0.20261029",
@@ -301,6 +304,7 @@
         }
       ],
       "programs": [],
+      "models": [],
       "also_installed": [
         {
           "name": "h5py",
@@ -410,6 +414,7 @@
         }
       ],
       "programs": [],
+      "models": [],
       "also_installed": [
         {
           "name": "anndata",
@@ -564,6 +569,7 @@
         }
       ],
       "programs": [],
+      "models": [],
       "also_installed": [
         {
           "name": "h5py",
@@ -741,6 +747,7 @@
         }
       ],
       "programs": [],
+      "models": [],
       "also_installed": [],
       "installed": {
         "numpy": "2.5.4",
@@ -845,6 +852,7 @@
         }
       ],
       "programs": [],
+      "models": [],
       "also_installed": [
         {
           "name": "dask",
@@ -1089,6 +1097,735 @@
         "yarl": "1.25.1",
         "zarr": "3.4.2",
         "zict": "3.0.0"
+      }
+    },
+    {
+      "id": "agbase",
+      "title": "AutoGluon base layer",
+      "description": "AutoGluon base layer: NumPy, pandas, SciPy, CPU-only PyTorch, and AutoGluon Tabular with LightGBM, CatBoost and XGBoost.",
+      "parent": null,
+      "deploy": false,
+      "lineage": [
+        "agbase"
+      ],
+      "use_for": [],
+      "notes": [],
+      "packages": [
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "import": "numpy",
+          "summary": "N-dimensional arrays, vectorized math, random numbers, linear algebra",
+          "layer": "agbase"
+        },
+        {
+          "name": "pandas",
+          "version": "2.3.3",
+          "import": "pandas",
+          "summary": "Data frames: read, filter, join, group, pivot and write tables",
+          "layer": "agbase"
+        },
+        {
+          "name": "scipy",
+          "version": "1.15.3",
+          "import": "scipy",
+          "summary": "Statistics (scipy.stats), optimization, interpolation, sparse matrices, signal processing",
+          "layer": "agbase"
+        },
+        {
+          "name": "torch",
+          "version": "2.13.0+cpu",
+          "import": "torch",
+          "summary": "PyTorch, CPU-only build (no CUDA)",
+          "layer": "agbase"
+        },
+        {
+          "name": "autogluon-tabular",
+          "version": "1.6.3",
+          "import": "autogluon.tabular",
+          "summary": "AutoML for tables: TabularPredictor fits, ensembles and evaluates classification and regression models",
+          "layer": "agbase"
+        },
+        {
+          "name": "lightgbm",
+          "version": "4.7.0",
+          "import": "lightgbm",
+          "summary": "Gradient-boosted trees (AutoGluon model GBM)",
+          "layer": "agbase"
+        },
+        {
+          "name": "catboost",
+          "version": "1.2.10",
+          "import": "catboost",
+          "summary": "Gradient-boosted trees with native categorical features (AutoGluon model CAT)",
+          "layer": "agbase"
+        },
+        {
+          "name": "xgboost-cpu",
+          "version": "3.3.0",
+          "import": "xgboost",
+          "summary": "Gradient-boosted trees, CPU build (AutoGluon model XGB)",
+          "layer": "agbase"
+        }
+      ],
+      "programs": [],
+      "models": [],
+      "also_installed": [
+        {
+          "name": "joblib",
+          "version": "1.6.0",
+          "import": "joblib"
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "import": "matplotlib"
+        },
+        {
+          "name": "networkx",
+          "version": "3.7",
+          "import": "networkx"
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "import": "PIL"
+        },
+        {
+          "name": "plotly",
+          "version": "7.1.0",
+          "import": "plotly"
+        },
+        {
+          "name": "pyarrow",
+          "version": "24.0.0",
+          "import": "pyarrow"
+        },
+        {
+          "name": "pyyaml",
+          "version": "6.0.3",
+          "import": "yaml"
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "import": "requests"
+        },
+        {
+          "name": "scikit-learn",
+          "version": "1.9.1",
+          "import": "sklearn"
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "import": "tqdm"
+        }
+      ],
+      "installed": {
+        "autogluon-common": "1.6.3",
+        "autogluon-core": "1.6.3",
+        "autogluon-features": "1.6.3",
+        "autogluon-tabular": "1.6.3",
+        "boto3": "1.44.7",
+        "botocore": "1.44.7",
+        "catboost": "1.2.10",
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "cloudpickle": "3.1.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "filelock": "4.2.12",
+        "fonttools": "4.68.0",
+        "fsspec": "2026.9.0",
+        "graphviz": "0.21",
+        "idna": "3.20",
+        "jinja2": "3.1.6",
+        "jmespath": "1.1.0",
+        "joblib": "1.6.0",
+        "kiwisolver": "1.5.1",
+        "lightgbm": "4.7.0",
+        "markupsafe": "3.0.4",
+        "matplotlib": "3.11.2",
+        "mpmath": "1.3.0",
+        "narwhals": "2.29.0",
+        "networkx": "3.7",
+        "numpy": "2.4.6",
+        "packaging": "26.3",
+        "pandas": "2.3.3",
+        "pillow": "13.0.0",
+        "plotly": "7.1.0",
+        "psutil": "7.2.2",
+        "pyarrow": "24.0.0",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0",
+        "pytz": "2026.6",
+        "pyyaml": "6.0.3",
+        "requests": "2.34.2",
+        "s3transfer": "0.19.3",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.15.3",
+        "setuptools": "84.2.1",
+        "six": "1.17.0",
+        "sympy": "1.14.0",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.13.0+cpu",
+        "tqdm": "4.70.1",
+        "typing-extensions": "4.16.0",
+        "tzdata": "2026.6",
+        "urllib3": "2.8.0",
+        "xgboost-cpu": "3.3.0"
+      }
+    },
+    {
+      "id": "tabular",
+      "title": "Tabular machine learning (AutoGluon)",
+      "description": "Tabular classification and regression with AutoGluon: in-context predictions from the pretrained TabICL foundation model (weights installed, CPU), and AutoML with LightGBM, CatBoost, XGBoost, random forests and neural networks, with bagging, stacking and feature importance.",
+      "parent": "agbase",
+      "deploy": true,
+      "lineage": [
+        "agbase",
+        "tabular"
+      ],
+      "use_for": [
+        "In-context classification and regression with the TabICL foundation model, without training (seconds on small tables): TabularPredictor(label=...).fit(train_data, hyperparameters={\"TABICL\": {}})",
+        "AutoML with gradient-boosted trees (GBM, CAT, XGB), random forests and neural networks, bagging and stacking through presets such as medium_quality and best_quality",
+        "Leaderboards, evaluation metrics, class probabilities (predict_proba) and permutation feature importance"
+      ],
+      "notes": [
+        "The sandbox has no internet access. TabICL's weights are installed and load offline; Mitra, TabPFN, TabDPT and Nori are not installed, so presets that use them (extreme_quality, tabarena) are unavailable. Pass hyperparameters explicitly.",
+        "CPU only (2 vCPU, 8 GB). AutoGluon allows TabICL up to 500,000 rows and 2,000 features, but prediction time grows with the training rows; sample large tables, set fit(time_limit=...) and run long fits as background jobs.",
+        "AutoGluon saves predictors under AutogluonModels/ in the working directory; pass path=... to choose another directory."
+      ],
+      "packages": [
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "import": "numpy",
+          "summary": "N-dimensional arrays, vectorized math, random numbers, linear algebra",
+          "layer": "agbase"
+        },
+        {
+          "name": "pandas",
+          "version": "2.3.3",
+          "import": "pandas",
+          "summary": "Data frames: read, filter, join, group, pivot and write tables",
+          "layer": "agbase"
+        },
+        {
+          "name": "scipy",
+          "version": "1.15.3",
+          "import": "scipy",
+          "summary": "Statistics (scipy.stats), optimization, interpolation, sparse matrices, signal processing",
+          "layer": "agbase"
+        },
+        {
+          "name": "torch",
+          "version": "2.13.0+cpu",
+          "import": "torch",
+          "summary": "PyTorch, CPU-only build (no CUDA)",
+          "layer": "agbase"
+        },
+        {
+          "name": "autogluon-tabular",
+          "version": "1.6.3",
+          "import": "autogluon.tabular",
+          "summary": "AutoML for tables: TabularPredictor fits, ensembles and evaluates classification and regression models",
+          "layer": "agbase"
+        },
+        {
+          "name": "lightgbm",
+          "version": "4.7.0",
+          "import": "lightgbm",
+          "summary": "Gradient-boosted trees (AutoGluon model GBM)",
+          "layer": "agbase"
+        },
+        {
+          "name": "catboost",
+          "version": "1.2.10",
+          "import": "catboost",
+          "summary": "Gradient-boosted trees with native categorical features (AutoGluon model CAT)",
+          "layer": "agbase"
+        },
+        {
+          "name": "xgboost-cpu",
+          "version": "3.3.0",
+          "import": "xgboost",
+          "summary": "Gradient-boosted trees, CPU build (AutoGluon model XGB)",
+          "layer": "agbase"
+        },
+        {
+          "name": "tabicl",
+          "version": "2.1.1",
+          "import": "tabicl",
+          "summary": "TabICL in-context classifier and regressor (AutoGluon model TABICL; TabICLClassifier and TabICLRegressor without AutoGluon)",
+          "layer": "tabular"
+        }
+      ],
+      "programs": [],
+      "models": [
+        {
+          "repo": "jingang/TabICL",
+          "summary": "TabICL v2 classifier and regressor checkpoints: the TABICL model's defaults",
+          "license": "bsd-3-clause",
+          "revision": "4dcd344ece2c00be9e831fdd35bed57b5ad83e19",
+          "size_mb": 225,
+          "layer": "tabular"
+        }
+      ],
+      "also_installed": [
+        {
+          "name": "joblib",
+          "version": "1.6.0",
+          "import": "joblib"
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "import": "matplotlib"
+        },
+        {
+          "name": "networkx",
+          "version": "3.7",
+          "import": "networkx"
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "import": "PIL"
+        },
+        {
+          "name": "plotly",
+          "version": "7.1.0",
+          "import": "plotly"
+        },
+        {
+          "name": "pyarrow",
+          "version": "24.0.0",
+          "import": "pyarrow"
+        },
+        {
+          "name": "pyyaml",
+          "version": "6.0.3",
+          "import": "yaml"
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "import": "requests"
+        },
+        {
+          "name": "scikit-learn",
+          "version": "1.9.1",
+          "import": "sklearn"
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "import": "tqdm"
+        }
+      ],
+      "installed": {
+        "anyio": "4.16.0",
+        "autogluon-common": "1.6.3",
+        "autogluon-core": "1.6.3",
+        "autogluon-features": "1.6.3",
+        "autogluon-tabular": "1.6.3",
+        "boto3": "1.44.7",
+        "botocore": "1.44.7",
+        "catboost": "1.2.10",
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "click": "8.5.1",
+        "cloudpickle": "3.1.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "einops": "0.8.2",
+        "filelock": "4.2.12",
+        "fonttools": "4.68.0",
+        "fsspec": "2026.9.0",
+        "graphviz": "0.21",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore": "1.0.9",
+        "httpx": "0.28.1",
+        "huggingface-hub": "1.33.0",
+        "idna": "3.20",
+        "jinja2": "3.1.6",
+        "jmespath": "1.1.0",
+        "joblib": "1.6.0",
+        "kiwisolver": "1.5.1",
+        "lightgbm": "4.7.0",
+        "markupsafe": "3.0.4",
+        "matplotlib": "3.11.2",
+        "mpmath": "1.3.0",
+        "narwhals": "2.29.0",
+        "networkx": "3.7",
+        "numpy": "2.4.6",
+        "packaging": "26.3",
+        "pandas": "2.3.3",
+        "pillow": "13.0.0",
+        "plotly": "7.1.0",
+        "psutil": "7.2.2",
+        "pyarrow": "24.0.0",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0",
+        "pytz": "2026.6",
+        "pyyaml": "6.0.3",
+        "requests": "2.34.2",
+        "s3transfer": "0.19.3",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.15.3",
+        "setuptools": "84.2.1",
+        "six": "1.17.0",
+        "sympy": "1.14.0",
+        "tabicl": "2.1.1",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.13.0+cpu",
+        "tqdm": "4.70.1",
+        "typing-extensions": "4.16.0",
+        "tzdata": "2026.6",
+        "urllib3": "2.8.0",
+        "xgboost-cpu": "3.3.0"
+      }
+    },
+    {
+      "id": "timeseries",
+      "title": "Time series forecasting (AutoGluon)",
+      "description": "Time series forecasting with AutoGluon: zero-shot probabilistic forecasts from the pretrained Chronos-2, Chronos-Bolt and Toto 2.0 foundation models (weights installed, CPU), plus statistical and tree-based forecasters (ETS, Theta, ARIMA, LightGBM) fit to the user's data and ensembled. Includes AutoGluon Tabular.",
+      "parent": "agbase",
+      "deploy": true,
+      "lineage": [
+        "agbase",
+        "timeseries"
+      ],
+      "use_for": [
+        "Zero-shot forecasts of one or many series with Chronos-2, including past and known future covariates: TimeSeriesPredictor(prediction_length=...).fit(train_data, presets=\"chronos2\")",
+        "Probabilistic forecasts (mean and quantiles), backtests with predictor.evaluate and model comparison with predictor.leaderboard",
+        "Ensembles of foundation models with statistical (ETS, Theta, ARIMA) and tree-based (LightGBM) forecasters through the medium_quality, high_quality and best_quality presets",
+        "Classical forecasting directly with StatsForecast (AutoARIMA, AutoETS, AutoTheta)"
+      ],
+      "notes": [
+        "The sandbox has no internet access. The pretrained models listed for this environment load offline by their Hugging Face IDs (for example hyperparameters={\"Chronos2\": {\"model_path\": \"autogluon/chronos-2\"}}); other checkpoints, such as Chronos-Bolt Base, Toto-2.0-313m and larger, and the experimental_quality preset that uses them, are unavailable.",
+        "CPU only (2 vCPU, 8 GB). Zero-shot forecasts are fast; fine-tuning (fine_tune=True, used by the high_quality and best_quality presets) and large ensembles are slow, so set fit(time_limit=...) and run long fits as background jobs.",
+        "Input is a long-format table with an item ID, a timestamp and the target column: TimeSeriesDataFrame.from_data_frame(df, id_column=..., timestamp_column=...).",
+        "AutoGluon saves predictors under AutogluonModels/ in the working directory; pass path=... to choose another directory."
+      ],
+      "packages": [
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "import": "numpy",
+          "summary": "N-dimensional arrays, vectorized math, random numbers, linear algebra",
+          "layer": "agbase"
+        },
+        {
+          "name": "pandas",
+          "version": "2.3.3",
+          "import": "pandas",
+          "summary": "Data frames: read, filter, join, group, pivot and write tables",
+          "layer": "agbase"
+        },
+        {
+          "name": "scipy",
+          "version": "1.15.3",
+          "import": "scipy",
+          "summary": "Statistics (scipy.stats), optimization, interpolation, sparse matrices, signal processing",
+          "layer": "agbase"
+        },
+        {
+          "name": "torch",
+          "version": "2.13.0+cpu",
+          "import": "torch",
+          "summary": "PyTorch, CPU-only build (no CUDA)",
+          "layer": "agbase"
+        },
+        {
+          "name": "autogluon-tabular",
+          "version": "1.6.3",
+          "import": "autogluon.tabular",
+          "summary": "AutoML for tables: TabularPredictor fits, ensembles and evaluates classification and regression models",
+          "layer": "agbase"
+        },
+        {
+          "name": "lightgbm",
+          "version": "4.7.0",
+          "import": "lightgbm",
+          "summary": "Gradient-boosted trees (AutoGluon model GBM)",
+          "layer": "agbase"
+        },
+        {
+          "name": "catboost",
+          "version": "1.2.10",
+          "import": "catboost",
+          "summary": "Gradient-boosted trees with native categorical features (AutoGluon model CAT)",
+          "layer": "agbase"
+        },
+        {
+          "name": "xgboost-cpu",
+          "version": "3.3.0",
+          "import": "xgboost",
+          "summary": "Gradient-boosted trees, CPU build (AutoGluon model XGB)",
+          "layer": "agbase"
+        },
+        {
+          "name": "autogluon-timeseries",
+          "version": "1.6.3",
+          "import": "autogluon.timeseries",
+          "summary": "TimeSeriesPredictor and TimeSeriesDataFrame: forecasting with foundation, statistical, tree-based and deep learning models, ensembles and backtests",
+          "layer": "timeseries"
+        },
+        {
+          "name": "chronos-forecasting",
+          "version": "2.3.2",
+          "import": "chronos",
+          "summary": "Chronos-2 and Chronos-Bolt pipelines (Chronos2Pipeline, BaseChronosPipeline) for direct use without AutoGluon",
+          "layer": "timeseries"
+        },
+        {
+          "name": "statsforecast",
+          "version": "2.0.3",
+          "import": "statsforecast",
+          "summary": "Fast statistical forecasting models (AutoARIMA, AutoETS, AutoTheta, MSTL)",
+          "layer": "timeseries"
+        }
+      ],
+      "programs": [],
+      "models": [
+        {
+          "repo": "autogluon/chronos-2",
+          "summary": "Chronos-2 (120M parameters): the default Chronos2 model and the chronos2 preset; covariates and cross-series learning, contexts up to 8,192 steps",
+          "license": "apache-2.0",
+          "revision": "60088152a34e242427b44c3100014473a0157d53",
+          "size_mb": 478,
+          "layer": "timeseries"
+        },
+        {
+          "repo": "autogluon/chronos-2-small",
+          "summary": "Chronos-2 Small (28M parameters): the chronos2_small preset and the Chronos2 model of the medium_quality, high_quality and best_quality presets",
+          "license": "apache-2.0",
+          "revision": "ddec01313e50b6bc58ebaa92ede81bc24a3d9f9a",
+          "size_mb": 112,
+          "layer": "timeseries"
+        },
+        {
+          "repo": "autogluon/chronos-bolt-small",
+          "summary": "Chronos-Bolt Small (48M parameters, univariate): the default Chronos model and the bolt_small preset",
+          "license": "apache-2.0",
+          "revision": "2e1597a7bae01316fcea6a9da90451890b529096",
+          "size_mb": 191,
+          "layer": "timeseries"
+        },
+        {
+          "repo": "autogluon/chronos-bolt-tiny",
+          "summary": "Chronos-Bolt Tiny (9M parameters, univariate): the bolt_tiny preset",
+          "license": "apache-2.0",
+          "revision": "ea35bd74269926879396f5c2476288aff9d76406",
+          "size_mb": 35,
+          "layer": "timeseries"
+        },
+        {
+          "repo": "Datadog/Toto-2.0-22m",
+          "summary": "Toto 2.0 22M (univariate): the default Toto2 model and the Toto2 model of the high_quality and best_quality presets",
+          "license": "apache-2.0",
+          "revision": "685e4ae3e2be8d8998025e53dd98e7fdcb296a89",
+          "size_mb": 88,
+          "layer": "timeseries"
+        },
+        {
+          "repo": "Datadog/Toto-2.0-4m",
+          "summary": "Toto 2.0 4M (univariate): the Toto2 model of the medium_quality preset",
+          "license": "apache-2.0",
+          "revision": "8306a9801cf98c0f5ffe4b2dcc8f496e616d84d9",
+          "size_mb": 17,
+          "layer": "timeseries"
+        }
+      ],
+      "also_installed": [
+        {
+          "name": "joblib",
+          "version": "1.6.0",
+          "import": "joblib"
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "import": "matplotlib"
+        },
+        {
+          "name": "networkx",
+          "version": "3.7",
+          "import": "networkx"
+        },
+        {
+          "name": "numba",
+          "version": "0.68.1",
+          "import": "numba"
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "import": "PIL"
+        },
+        {
+          "name": "plotly",
+          "version": "7.1.0",
+          "import": "plotly"
+        },
+        {
+          "name": "pyarrow",
+          "version": "24.0.0",
+          "import": "pyarrow"
+        },
+        {
+          "name": "pyyaml",
+          "version": "6.0.3",
+          "import": "yaml"
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "import": "requests"
+        },
+        {
+          "name": "scikit-learn",
+          "version": "1.9.1",
+          "import": "sklearn"
+        },
+        {
+          "name": "statsmodels",
+          "version": "0.15.0",
+          "import": "statsmodels"
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "import": "tqdm"
+        }
+      ],
+      "installed": {
+        "absl-py": "2.5.1",
+        "accelerate": "1.16.0",
+        "adagio": "0.2.6",
+        "aiohappyeyeballs": "2.7.1",
+        "aiohttp": "3.14.5",
+        "aiosignal": "1.4.0",
+        "alembic": "1.20.1",
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "attrs": "26.1.0",
+        "autogluon-common": "1.6.3",
+        "autogluon-core": "1.6.3",
+        "autogluon-features": "1.6.3",
+        "autogluon-tabular": "1.6.3",
+        "autogluon-timeseries": "1.6.3",
+        "boto3": "1.44.7",
+        "botocore": "1.44.7",
+        "catboost": "1.2.10",
+        "certifi": "2026.10.23",
+        "charset-normalizer": "3.5.2",
+        "chronos-forecasting": "2.3.2",
+        "click": "8.5.1",
+        "cloudpickle": "3.1.3",
+        "colorlog": "6.12.0",
+        "contourpy": "1.4.0",
+        "coreforecast": "0.0.16",
+        "cycler": "0.12.1",
+        "einops": "0.8.2",
+        "filelock": "4.2.12",
+        "fonttools": "4.68.0",
+        "formulaic": "1.2.2",
+        "frozenlist": "1.8.0",
+        "fsspec": "2026.9.0",
+        "fugue": "0.9.9",
+        "gluonts": "0.17.0",
+        "graphviz": "0.21",
+        "grpcio": "1.85.3",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore": "1.0.9",
+        "httpx": "0.28.1",
+        "huggingface-hub": "1.33.0",
+        "idna": "3.20",
+        "interface-meta": "2.0.1",
+        "jinja2": "3.1.6",
+        "jmespath": "1.1.0",
+        "joblib": "1.6.0",
+        "kiwisolver": "1.5.1",
+        "lightgbm": "4.7.0",
+        "lightning": "2.6.6",
+        "lightning-utilities": "0.15.3",
+        "llvmlite": "0.50.0",
+        "mako": "1.4.3",
+        "markdown": "3.11.3",
+        "markdown-it-py": "4.3.0",
+        "markupsafe": "3.0.4",
+        "matplotlib": "3.11.2",
+        "mdurl": "0.1.2",
+        "mlforecast": "0.14.0",
+        "mpmath": "1.3.0",
+        "multidict": "7.2.1",
+        "narwhals": "2.29.0",
+        "networkx": "3.7",
+        "numba": "0.68.1",
+        "numpy": "2.4.6",
+        "optuna": "5.1.0",
+        "orjson": "3.13.0",
+        "packaging": "26.3",
+        "pandas": "2.3.3",
+        "patsy": "1.0.3",
+        "peft": "0.19.1",
+        "pillow": "13.0.0",
+        "plotly": "7.1.0",
+        "propcache": "0.5.4",
+        "protobuf": "7.36.2",
+        "psutil": "7.2.2",
+        "pyarrow": "24.0.0",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pygments": "2.21.0",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0",
+        "pytorch-lightning": "2.6.6",
+        "pytz": "2026.6",
+        "pyyaml": "6.0.3",
+        "regex": "2026.11.19",
+        "requests": "2.34.2",
+        "rich": "15.0.0",
+        "s3transfer": "0.19.3",
+        "safetensors": "0.8.0",
+        "scikit-learn": "1.9.1",
+        "scipy": "1.15.3",
+        "sentencepiece": "0.2.3",
+        "setuptools": "84.2.1",
+        "shellingham": "1.5.4",
+        "six": "1.17.0",
+        "sqlalchemy": "2.1.9",
+        "statsforecast": "2.0.3",
+        "statsmodels": "0.15.0",
+        "sympy": "1.14.0",
+        "tensorboard": "2.21.0",
+        "tensorboard-data-server": "0.7.2",
+        "threadpoolctl": "3.8.0",
+        "tokenizers": "0.22.2",
+        "toolz": "0.12.1",
+        "torch": "2.13.0+cpu",
+        "torchmetrics": "1.9.0",
+        "tqdm": "4.70.1",
+        "transformers": "5.14.1",
+        "triad": "1.0.4",
+        "typer": "0.29.2",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "tzdata": "2026.6",
+        "urllib3": "2.8.0",
+        "utilsforecast": "0.2.11",
+        "werkzeug": "3.1.9",
+        "window-ops": "0.0.15",
+        "wrapt": "2.5.2",
+        "xgboost-cpu": "3.3.0",
+        "yarl": "1.25.1"
       }
     }
   ]

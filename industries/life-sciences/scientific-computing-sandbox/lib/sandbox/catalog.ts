@@ -30,6 +30,19 @@ export interface CatalogProgram {
   readonly layer: string;
 }
 
+/** Pretrained weights baked into the image, loaded offline by their Hugging Face repository ID. */
+export interface CatalogModel {
+  /** Hugging Face model ID, for example `autogluon/chronos-2`. */
+  readonly repo: string;
+  readonly summary: string;
+  /** SPDX license ID as tagged on the Hub. */
+  readonly license: string;
+  /** The locked commit. */
+  readonly revision: string;
+  readonly size_mb: number;
+  readonly layer: string;
+}
+
 /** One layer: a deployable environment, or a shared build layer (`deploy: false`). */
 export interface CatalogEnvironment {
   readonly id: string;
@@ -44,6 +57,8 @@ export interface CatalogEnvironment {
   /** Direct packages of the layer and its ancestors. */
   readonly packages: readonly CatalogPackage[];
   readonly programs: readonly CatalogProgram[];
+  /** Pretrained models of the layer and its ancestors. */
+  readonly models: readonly CatalogModel[];
   /** Notable libraries installed as dependencies of the packages above. */
   readonly also_installed: readonly { name: string; version: string; import: string }[];
   /** Every installed distribution and its version. */
@@ -85,6 +100,9 @@ export function describeEnvironments(ids: readonly string[], detail?: string): R
       summary: text,
     })),
     ...(env.programs.length ? { programs: env.programs.map(({ name, summary: text }) => ({ name, summary: text })) } : {}),
+    ...(env.models.length
+      ? { models: env.models.map(({ repo, summary: text, license }) => ({ repo, summary: text, license })) }
+      : {}),
     also_installed: env.also_installed,
     ...(env.notes.length ? { notes: env.notes } : {}),
     installed_package_count: Object.keys(env.installed).length,

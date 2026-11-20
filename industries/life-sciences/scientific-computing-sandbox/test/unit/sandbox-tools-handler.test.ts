@@ -6,6 +6,7 @@ import { readFileSync } from 'fs';
 import * as path from 'path';
 import type { Context } from 'aws-lambda';
 import { CALLER_SUB_HEADER } from '../../lib/identity';
+import { describeEnvironments } from '../../lib/sandbox/catalog';
 
 const send = jest.fn();
 jest.mock('@aws-sdk/client-bedrock-agentcore', () => ({
@@ -78,6 +79,20 @@ describe('sandbox tools Lambda', () => {
     const logged = (console.log as jest.Mock).mock.calls.flat().join('\n');
     expect(logged).not.toContain('secret-env');
     expect(JSON.parse((console.log as jest.Mock).mock.calls.at(-1)[0])).toMatchObject({ environment: null, outcome: 'INVALID_INPUT' });
+  });
+
+  test('list_environments lists the pretrained models of environments that have them', () => {
+    const result = describeEnvironments(['timeseries', 'tabular', 'chem']) as {
+      environments: { id: string; models?: { repo: string; summary: string; license: string }[] }[];
+    };
+    const byId = Object.fromEntries(result.environments.map((e) => [e.id, e]));
+    expect(byId.timeseries.models!.map((m) => m.repo)).toEqual(expect.arrayContaining(['autogluon/chronos-2', 'Datadog/Toto-2.0-22m']));
+    expect(byId.tabular.models!.map((m) => m.repo)).toEqual(['jingang/TabICL']);
+    for (const model of [...byId.timeseries.models!, ...byId.tabular.models!]) {
+      expect(model.summary).not.toHaveLength(0);
+      expect(['apache-2.0', 'bsd-3-clause', 'mit']).toContain(model.license);
+    }
+    expect(byId.chem).not.toHaveProperty('models');
   });
 
   test('list_environments describes the deployed environments without starting a sandbox', async () => {

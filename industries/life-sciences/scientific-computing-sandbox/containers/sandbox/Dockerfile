@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT-0
 
 # Code sandbox MCP server for Amazon Bedrock AgentCore Runtime, plus one sandbox environment, selected with the
-# ENVIRONMENT build argument (an ID under environments/). AgentCore Runtime runs linux/arm64 images, at most 2 GB.
+# ENVIRONMENT build argument (an ID under environments/). AgentCore Runtime runs linux/arm64 images, at most 2 GB
+# compressed on platform V1.
 #
 # Two Python environments, both hash-checked:
 # - the server: requirements.txt, exported from uv.lock
@@ -13,6 +14,11 @@
 #
 #     base -> env-general -> env-chem, env-dicom, env-vcf, env-rnaseq, env-multiomics
 #                         -> env-scbase -> env-sctraj
+#          -> env-agbase  -> env-timeseries, env-tabular
+#
+# An environment with pretrained models also gets a Hugging Face Hub cache at /opt/models/hub, downloaded in a
+# models-<id> stage and checked against environments/<id>/models.lock (download-models.py), which sandboxed code reads
+# offline (child_env sets HF_HUB_OFFLINE=1).
 #
 # The server goes on top of the selected environment. BuildKit builds only the stages that environment needs.
 # Sandboxed code runs with /opt/sandbox/bin/python, which cannot import the server's packages.
@@ -95,6 +101,38 @@ RUN --mount=type=bind,from=tools,target=/tools \
     --mount=type=bind,source=environments/sctraj/requirements.txt,target=/tmp/requirements.txt \
     /tools/install-environment.sh
 
+# Shared AutoGluon layer (CPU-only PyTorch and AutoGluon Tabular); not deployed on its own. It starts a second tree on
+# `base`, because AutoGluon needs pins (pandas<2.4) that differ from env-general's.
+FROM base AS env-agbase
+RUN --mount=type=bind,from=tools,target=/tools \
+    --mount=type=bind,source=environments/agbase/requirements.txt,target=/tmp/requirements.txt \
+    /tools/install-environment.sh
+
+# Pretrained weights, one stage per environment that has models. The stage has network access during the build; only
+# the checked cache is copied into the environment, root-owned and read-only to the sandbox user.
+FROM python-base AS models-timeseries
+RUN --mount=type=bind,source=download-models.py,target=/tmp/download-models.py \
+    --mount=type=bind,source=environments/timeseries/models.lock,target=/tmp/models.lock \
+    python /tmp/download-models.py /tmp/models.lock /models
+
+FROM python-base AS models-tabular
+RUN --mount=type=bind,source=download-models.py,target=/tmp/download-models.py \
+    --mount=type=bind,source=environments/tabular/models.lock,target=/tmp/models.lock \
+    python /tmp/download-models.py /tmp/models.lock /models
+
+# The weights go below the packages, so a change to this layer's packages does not rebuild or re-push them.
+FROM env-agbase AS env-timeseries
+COPY --from=models-timeseries /models /opt/models/hub
+RUN --mount=type=bind,from=tools,target=/tools \
+    --mount=type=bind,source=environments/timeseries/requirements.txt,target=/tmp/requirements.txt \
+    /tools/install-environment.sh
+
+FROM env-agbase AS env-tabular
+COPY --from=models-tabular /models /opt/models/hub
+RUN --mount=type=bind,from=tools,target=/tools \
+    --mount=type=bind,source=environments/tabular/requirements.txt,target=/tmp/requirements.txt \
+    /tools/install-environment.sh
+
 # ---------------------------------------------------------------------------------------------------------------------
 # The selected environment plus the server: the same server, user and entry point for every environment. The
 # server is installed into the system Python, separate from /opt/sandbox.
@@ -114,6 +152,7 @@ WORKDIR /workspace
 ENV SANDBOX_ENVIRONMENT=${ENVIRONMENT} \
     SANDBOX_ENVIRONMENT_FILE=/opt/sandbox-environment.toml \
     SANDBOX_PYTHON=/opt/sandbox/bin/python \
+    SANDBOX_HF_HUB_CACHE=/opt/models/hub \
     SANDBOX_WORKDIR=/workspace \
     SANDBOX_HOME=/home/sandbox
 

@@ -33,6 +33,9 @@ HOME = Path(os.environ.get("SANDBOX_HOME", str(WORKDIR)))
 # directory, so no other process can pre-create or replace it.
 STATE_DIR = Path(os.environ.get("SANDBOX_STATE_DIR") or tempfile.mkdtemp(prefix="code-sandbox-"))
 PYTHON = os.environ.get("SANDBOX_PYTHON", "/opt/sandbox/bin/python")
+# The read-only Hugging Face Hub cache holding the environment's pretrained models (absent in environments without
+# models). Sandboxed code reads it offline: the sandbox has no internet access.
+HF_HUB_CACHE = os.environ.get("SANDBOX_HF_HUB_CACHE", "/opt/models/hub")
 
 MAX_CODE_CHARS = 256 * 1024
 DEFAULT_TIMEOUT_S = 300
@@ -105,6 +108,10 @@ def child_env() -> dict[str, str]:
         "LC_ALL": "C.UTF-8",
         "PYTHONUNBUFFERED": "1",
         "MPLBACKEND": "Agg",
+        # Load pretrained models from the image's cache by repository ID, without trying the network first.
+        "HF_HUB_CACHE": HF_HUB_CACHE,
+        "HF_HUB_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
     }
 
 

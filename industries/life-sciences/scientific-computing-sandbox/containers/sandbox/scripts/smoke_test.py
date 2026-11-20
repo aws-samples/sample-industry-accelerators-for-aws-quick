@@ -7,8 +7,9 @@
 
 `make test-container` builds and runs the image first. Checks, for every environment: the tools, package isolation,
 environment scrubbing, background jobs and /ping; that every package in lib/sandbox/catalog.json is installed at its
-catalog version and imports; that every catalog program runs; and a small analysis with the environment's main
-packages. Needs no network access beyond the container.
+catalog version and imports; that every catalog program runs; that every catalog model is in the read-only model cache
+at its locked commit; and a small analysis with the environment's main packages (for environments with models, one
+that loads every model with network access blocked). Needs no network access beyond the container.
 """
 
 import argparse
@@ -30,6 +31,24 @@ HEADERS = {
     "X-Amzn-Bedrock-AgentCore-Runtime-Session-Id": "smoke-test-session-0000000000000000",
 }
 CATALOG = Path(__file__).resolve().parents[3] / "lib" / "sandbox" / "catalog.json"
+
+# Prepended to the analyses that load pretrained models: any connection or name lookup other than loopback fails, so
+# the analysis passes only if the models load from the image without the network.
+NO_NETWORK = """
+import socket
+_LOCAL = ("127.0.0.1", "::1", "localhost")
+_connect, _getaddrinfo = socket.socket.connect, socket.getaddrinfo
+def _check(host):
+    if not (isinstance(host, str) and (host in _LOCAL or host.startswith("/"))):
+        raise OSError(f"the smoke test blocks network access to {host!r}")
+def _guarded_connect(self, address, *args):
+    _check(address[0] if isinstance(address, tuple) else address)
+    return _connect(self, address, *args)
+def _guarded_getaddrinfo(host, *args, **kwargs):
+    _check(host)
+    return _getaddrinfo(host, *args, **kwargs)
+socket.socket.connect, socket.getaddrinfo = _guarded_connect, _guarded_getaddrinfo
+"""
 
 # A small analysis per environment, using its main packages. Each prints one summary line.
 ANALYSES = {
@@ -142,6 +161,56 @@ clusters = adata.obs["leiden"].nunique()
 assert clusters >= 3, clusters
 print("leiden clusters", clusters, "umap", adata.obsm["X_umap"].shape)
 """,
+    # Every baked-in model, zero-shot, on three synthetic hourly series.
+    "timeseries": NO_NETWORK
+    + """
+import numpy as np, pandas as pd
+from autogluon.timeseries import TimeSeriesDataFrame, TimeSeriesPredictor
+rng = np.random.default_rng(0)
+t = np.arange(240)
+frames = [
+    pd.DataFrame({"item_id": f"s{i}", "timestamp": pd.date_range("2025-01-01", periods=len(t), freq="h"),
+                  "target": 10 + i + (1 + i) * np.sin(2 * np.pi * t / 24) + rng.normal(0, 0.1, len(t))})
+    for i in range(3)
+]
+data = TimeSeriesDataFrame.from_data_frame(pd.concat(frames), id_column="item_id", timestamp_column="timestamp")
+train, test = data.train_test_split(prediction_length=24)
+hyperparameters = {
+    "Chronos2": [{"model_path": "autogluon/chronos-2"}, {"model_path": "autogluon/chronos-2-small"}],
+    "Chronos": [{"model_path": "bolt_small"}, {"model_path": "bolt_tiny"}],
+    "Toto2": [{"model_path": "Toto-2.0-22m"}, {"model_path": "Toto-2.0-4m"}],
+}
+predictor = TimeSeriesPredictor(prediction_length=24, path="ag-timeseries", eval_metric="MASE", verbosity=0)
+predictor.fit(train, hyperparameters=hyperparameters, enable_ensemble=False)
+board = predictor.leaderboard(test)
+assert len(board) == 6, board
+best = board.iloc[0]
+assert best["score_test"] > -1, board
+forecast = predictor.predict(train)
+assert forecast.shape[0] == 72 and "0.9" in forecast.columns, forecast.columns
+print("models", len(board), "best", best["model"], "MASE", round(-best["score_test"], 3))
+""",
+    # TabICL in context, next to LightGBM, for a classification and a regression table.
+    "tabular": NO_NETWORK
+    + """
+import pandas as pd
+from autogluon.tabular import TabularPredictor
+from sklearn.datasets import make_classification, make_regression
+results = []
+for problem, (x, y) in {
+    "binary": make_classification(n_samples=300, n_features=8, n_informative=5, random_state=0),
+    "regression": make_regression(n_samples=300, n_features=8, noise=5.0, random_state=0),
+}.items():
+    df = pd.DataFrame(x, columns=[f"f{i}" for i in range(x.shape[1])]).assign(label=y)
+    predictor = TabularPredictor(label="label", problem_type=problem, path=f"ag-{problem}", verbosity=0)
+    predictor.fit(df.iloc[:200], hyperparameters={"TABICL": {}, "GBM": {}}, fit_weighted_ensemble=False)
+    board = predictor.leaderboard(df.iloc[200:])
+    assert sorted(board["model"]) == ["LightGBM", "TabICL"], board
+    results.append(f"{problem} {board.iloc[0]['model']} {board.iloc[0]['score_test']:.3f}")
+    if problem == "binary":
+        assert board.set_index("model").loc["TabICL", "score_test"] > 0.8, board
+print("; ".join(results))
+""",
 }
 
 
@@ -219,6 +288,20 @@ def check_catalog(client: Client, entry: dict, info: dict) -> None:
     client.run("import importlib\nfor name in %r:\n    importlib.import_module(name)\nprint('ok')" % imports)
     for program in entry["programs"]:
         client.run(" ".join(program["check"]) + " > /dev/null", "bash")
+    if entry["models"]:
+        # Each model's locked commit is the cache's `main`, and the sandbox user cannot change the cache.
+        expected = {m["repo"]: m["revision"] for m in entry["models"]}
+        out = client.run(
+            "import json, os\n"
+            "root = os.environ['HF_HUB_CACHE']\n"
+            "refs = {}\n"
+            "for name in os.listdir(root):\n"
+            "    with open(os.path.join(root, name, 'refs', 'main')) as fh:\n"
+            "        refs[name.removeprefix('models--').replace('--', '/')] = fh.read()\n"
+            "print(json.dumps({'refs': refs, 'writable': os.access(root, os.W_OK)}))"
+        )
+        found = json.loads(out["stdout"])
+        assert found == {"refs": expected, "writable": False}, found
 
 
 def main() -> None:

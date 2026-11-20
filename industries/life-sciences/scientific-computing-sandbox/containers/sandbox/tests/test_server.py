@@ -160,6 +160,8 @@ def test_child_environment_is_scrubbed(client: TestClient, monkeypatch: pytest.M
     env = json.loads(out["stdout"])
     assert not any(k.startswith("AWS_") for k in env)
     assert env["HOME"] == os.environ["SANDBOX_HOME"]
+    # Pretrained models load from the image's cache, never from the network.
+    assert env["HF_HUB_OFFLINE"] == "1" and env["HF_HUB_CACHE"] == "/opt/models/hub"
 
 
 def test_timeout_kills_process(client: TestClient) -> None:

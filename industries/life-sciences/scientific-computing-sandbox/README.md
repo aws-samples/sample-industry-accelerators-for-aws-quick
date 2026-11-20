@@ -8,9 +8,10 @@ connects to as an MCP server.
 
 ## Overview
 
-The accelerator deploys seven sandbox **environments**: general data work,
+The accelerator deploys nine sandbox **environments**: general data work,
 cheminformatics, medical imaging, variant files, bulk RNA-seq, multi-omics,
-and single-cell analysis. Each environment is its own container image and
+single-cell analysis, and AutoGluon time series forecasting and tabular
+machine learning with pretrained foundation models. Each environment is its own container image and
 AgentCore Runtime. AWS Quick calls `list_environments` to see what each one
 contains, then passes the chosen environment to the other tools.
 
@@ -68,15 +69,49 @@ messages never echo paths, code or exception text.
 | `rnaseq` | Bulk RNA-seq differential expression | `general` + pydeseq2 0.5.4 |
 | `vcf` | Variant and alignment files (VCF, BAM) | `general` + pysam 0.24.1 |
 | `sctraj` | Single-cell analysis and trajectories | `general` + scanpy 1.12.5, anndata 0.13.2, leidenalg 0.12.0, python-igraph 1.0.0, scvelo 0.3.4, cellrank 2.0.7, squidpy 1.8.3 |
+| `tabular` | Tabular machine learning (AutoGluon) | numpy 2.4.6, pandas 2.3.3, scipy 1.15.3, torch 2.13.0+cpu, autogluon-tabular 1.6.3, lightgbm 4.7.0, catboost 1.2.10, xgboost-cpu 3.3.0, tabicl 2.1.1; pretrained weights: `jingang/TabICL` |
+| `timeseries` | Time series forecasting (AutoGluon) | numpy 2.4.6, pandas 2.3.3, scipy 1.15.3, torch 2.13.0+cpu, autogluon-tabular 1.6.3, lightgbm 4.7.0, catboost 1.2.10, xgboost-cpu 3.3.0, autogluon-timeseries 1.6.3, chronos-forecasting 2.3.2, statsforecast 2.0.3; pretrained weights: `autogluon/chronos-2`, `autogluon/chronos-2-small`, `autogluon/chronos-bolt-small`, `autogluon/chronos-bolt-tiny`, `Datadog/Toto-2.0-22m`, `Datadog/Toto-2.0-4m` |
 
 <!-- END ENVIRONMENTS -->
 
-Every environment builds on `general` (NumPy, pandas, SciPy). `sctraj` builds
+Most environments build on `general` (NumPy, pandas, SciPy). `sctraj` builds
 on a shared single-cell layer, `scbase` (Scanpy, AnnData, leidenalg,
-python-igraph), which is not deployed on its own. The images share these
+python-igraph), which is not deployed on its own. `timeseries` and `tabular`
+build on a second shared layer, `agbase` (CPU-only PyTorch and AutoGluon
+Tabular with LightGBM, CatBoost and XGBoost), because AutoGluon 1.6 requires
+pandas earlier than 2.4 and `general` has pandas 3. The images share these
 layers, so Docker and Amazon ECR store each one once. All images are
 `linux/arm64`, CPU-only, Python 3.13, with no R and no alignment or
 variant-calling programs.
+
+### Pretrained models
+
+The sandboxes cannot download anything, so `timeseries` and `tabular` include
+the weights of the foundation models they run, in a read-only Hugging Face
+Hub cache. Sandboxed code loads them by their Hugging Face IDs, the same way
+AutoGluon's defaults and presets refer to them. Each model is pinned to a
+commit of its Hugging Face repository and each file to its SHA-256 in
+`environments/<id>/models.lock`. The image build downloads the files from
+Hugging Face and fails if any of them differs.
+
+| Environment | Models | License |
+| --- | --- | --- |
+| `timeseries` | Chronos-2 and Chronos-2 Small, Chronos-Bolt Small and Tiny (`autogluon/*`), Toto 2.0 22M and 4M (`Datadog/*`) | Apache-2.0 |
+| `tabular` | TabICL v2 classifier and regressor (`jingang/TabICL`) | BSD-3-Clause |
+
+These cover AutoGluon's default checkpoints and its `medium_quality`,
+`high_quality` and `best_quality` presets. Larger checkpoints (Chronos-Bolt
+Base, Toto 2.0 313M and up), AutoGluon's `experimental_quality` time series
+preset, and the Mitra, TabPFN, TabDPT and Nori tabular models are not
+included.
+
+The models run on the microVM's 2 vCPUs. Zero-shot forecasts and TabICL
+predictions on small tables take seconds; fine-tuning is slow. Mitra was left
+out because it computes in bfloat16, which is slow on CPU: on a deployed
+sandbox, a 300-row fit and 200-row prediction took 247 s with Mitra and 7.3 s
+with TabICL, at the same accuracy. Check each model's license (on its
+Hugging Face page, and in the `README.md` the image keeps next to the
+weights) before you use it.
 
 The skill in [`skills/scientific-computing-sandbox/SKILL.md`](skills/scientific-computing-sandbox/SKILL.md) is
 optional guidance for an agent that uses these tools: how to choose an
@@ -175,9 +210,10 @@ with two additions for a sandbox that runs arbitrary code:
 
 What this means for users: code cannot download data, call web APIs (PubChem,
 ChEMBL, MyGene.info, Enrichr, Ensembl), fetch example datasets
-(`scanpy.datasets`) or download models. Inputs come in with `write_file` (up
-to 1 MiB per call), or from other AWS Quick tools whose results the model
-writes into the sandbox. For enrichment analysis, write gene sets into the
+(`scanpy.datasets`) or download models (the AutoGluon environments include
+theirs; see [Pretrained models](#pretrained-models)). Inputs come in with
+`write_file` (up to 1 MiB per call), or from other AWS Quick tools whose
+results the model writes into the sandbox. For enrichment analysis, write gene sets into the
 sandbox as GMT files. Data leaves a sandbox only as tool results.
 
 The VPC uses `10.0.0.0/22` and is not connected to anything. If you will
@@ -190,7 +226,9 @@ connect it to other networks, change `VPC_CIDR` in
 bin/app.ts                            Reads context and creates the three stacks
 containers/sandbox/                   The sandbox MCP server (Python 3.13, uv) and its image
   Dockerfile                          One stage per environment layer, then the server; non-root
-  environments/<id>/                  pyproject.toml (pins and agent-facing metadata), requirements.txt (hashed lock)
+  environments/<id>/                  pyproject.toml (pins, models and agent-facing metadata), requirements.txt
+                                      (hashed lock), models.lock (model commits and file hashes)
+  download-models.py                  Build-time download and check of an environment's pretrained models
   src/code_sandbox_mcp/               MCP tools and /ping (server.py); processes, jobs, files, limits (sandbox.py)
   scripts/                            Environment locks and catalog, tool snapshot, container smoke test, image report
   tests/                              pytest: the server over stateless HTTP; layers, locks and catalog
@@ -215,14 +253,21 @@ test/integration/                     Tests against the deployed stacks
    `parent`, `title`, `use-for`, optional `notes`, `programs` (each
    with a `check` command) and a `packages` entry (summary and import name)
    for every direct dependency. A shared layer that should not be deployed
-   gets `deploy = false`.
-2. Run `make lock` (needs access to PyPI). It resolves the layer against its
-   parent's lock, so the parent's pins stay unchanged, and regenerates
-   `lib/sandbox/catalog.json` and the table above. Packages without
+   gets `deploy = false`. To bake pretrained weights into the image, add a
+   `[[tool.code-sandbox.models]]` entry per Hugging Face repository with the
+   files to take and a summary for agents (see
+   `environments/timeseries/pyproject.toml`). Only models under Apache-2.0,
+   BSD-3-Clause or MIT can be locked, and they must fit the image size limit.
+2. Run `make lock` (needs access to PyPI, and to Hugging Face for models). It
+   resolves the layer against its parent's lock, so the parent's pins stay
+   unchanged, pins each model's commit and file hashes in `models.lock`, and
+   regenerates `lib/sandbox/catalog.json` and the table above. Packages without
    `linux/arm64` wheels cannot be installed, because the image has no
    compiler; pin a version with wheels.
 3. Add an `env-<id>` stage to the Dockerfile, `FROM env-<parent>`, with the
-   same `install-environment.sh` step.
+   same `install-environment.sh` step. For models, also add a `models-<id>`
+   stage that runs `download-models.py`, and copy its cache into the
+   environment stage, as for `timeseries`.
 4. Add an analysis for the environment to `ANALYSES` in
    `containers/sandbox/scripts/smoke_test.py`, and the environment to the
    table in `skills/scientific-computing-sandbox/SKILL.md`.
@@ -266,9 +311,11 @@ npm install
 make deploy CDK_ARGS="-c jwtDiscoveryUrl=<discovery-url> -c jwtAllowedClients=<client-id>"
 ```
 
-The first deploy builds seven images (the largest, `sctraj`, is about 1.7 GB
-uncompressed and 0.5 GB compressed) and pushes them to the CDK assets
-repository, so it takes a while. The `<projectName>-Gateway` stack outputs `GatewayUrl`.
+The first deploy builds nine images and pushes them to the CDK assets
+repository, so it takes a while. The largest are `timeseries` (about 3.6 GB
+uncompressed and 1.6 GB compressed) and `tabular` (2.3 GB and 0.8 GB),
+because of PyTorch and the model weights; `sctraj` is about 1.7 GB and
+0.5 GB. The `<projectName>-Gateway` stack outputs `GatewayUrl`.
 
 | Context key | Default | Description |
 | --- | --- | --- |
@@ -297,7 +344,8 @@ server endpoint and your identity provider's OAuth settings. The
 lists every field. Give the connector a description that helps AWS Quick
 decide when to use it, for example "Remote Python sandboxes with scientific
 packages for cheminformatics, medical imaging, variant files, RNA-seq,
-multi-omics and single-cell analysis". AWS Quick should discover the nine
+multi-omics, single-cell analysis, time series forecasting and tabular
+machine learning". AWS Quick should discover the nine
 `sandbox___*` tools listed in [Tools](#tools).
 
 Example prompts:
@@ -314,6 +362,10 @@ Example prompts:
   (`sctraj`)
 - "Which of these annotated variants are rare and likely pathogenic under
   ACMG criteria?" (`vcf`)
+- "Here are three years of weekly sales for 20 stores. Forecast the next 13
+  weeks with Chronos-2, with 10% and 90% quantiles." (`timeseries`)
+- "Train a classifier on this table to predict churn with TabICL, and report
+  the accuracy on a held-out 20%." (`tabular`)
 - "Which sandbox environments are available, and which would you use for RNA
   velocity?" (answered by `list_environments` without starting a sandbox)
 
@@ -335,8 +387,10 @@ make image-report                              # image sizes (under 2 GB compres
 The smoke test drives a container the way AgentCore Runtime does. It checks
 package isolation, the read-only virtual environment without pip, the
 scrubbed process environment, background jobs, `/ping`, every catalog package
-at its catalog version, every catalog program, and a small analysis with the
-environment's main packages. The container port is published on loopback
+at its catalog version, every catalog program, every catalog model in the
+read-only model cache at its locked commit, and a small analysis with the
+environment's main packages. For `timeseries` and `tabular`, the analysis
+runs every included model with network access blocked. The container port is published on loopback
 only.
 
 The integration tests need AWS credentials for the deployed account,
@@ -388,7 +442,7 @@ The main cost drivers:
 - **Lambda.** The tools Lambda (512 MB, arm64) runs for the length of each
   sandbox call, up to about 10 minutes for a synchronous call. The
   interceptor (256 MB) runs briefly on every request.
-- **Amazon ECR.** Storage of the seven images in the CDK assets repository.
+- **Amazon ECR.** Storage of the nine images in the CDK assets repository.
   Shared layers are stored once.
 - **CloudWatch Logs.** Lambda logs and VPC flow logs (rejected traffic only)
   are kept for 30 days. AgentCore creates the runtimes' log groups
@@ -446,9 +500,12 @@ The main cost drivers:
   environment, which root owns and which has no pip. Code can still stop or
   replace the server in its own sandbox, so the tools Lambda passes on only
   the error codes the server defines.
-- **Packages.** Every package, including the build backend of packages
-  published only as source distributions, is installed from a hash-checked
-  lock. The base image is pinned by digest.
+- **Packages and models.** Every package, including the build backend of
+  packages published only as source distributions, is installed from a
+  hash-checked lock. Model weights are pinned to a Hugging Face commit and
+  checked against their SHA-256 during the build. PyTorch is the CPU-only
+  build from the PyTorch package index, which supplies only that package.
+  The base image is pinned by digest.
 - **Logging.** The Lambdas log only the environment, tool name, outcome code
   and duration; the interceptor logs only the outcome and a fixed reason.
   Nothing logs tokens, the caller's `sub`, tool arguments, code, paths, file

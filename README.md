@@ -30,7 +30,7 @@ partner connectors. An AWS Quick agent can use both in the same conversation.
 
 | Industry | Accelerator | What it adds to AWS Quick |
 | --- | --- | --- |
-| Life sciences | [Scientific Computing Sandbox](industries/life-sciences/scientific-computing-sandbox/) | Per-user, network-isolated Python sandboxes with scientific environments for cheminformatics, imaging, genomics, transcriptomics and single-cell analysis |
+| Life sciences | [Scientific Computing Sandbox](industries/life-sciences/scientific-computing-sandbox/) | Per-user, network-isolated Python sandboxes with scientific environments for cheminformatics, imaging, genomics, transcriptomics, single-cell analysis, and time series and tabular machine learning with pretrained foundation models |
 | Life sciences | [Bio viewers](industries/life-sciences/bio-viewers/) | Interactive protein structure, sequence alignment and DICOM image viewers (MCP Apps) |
 
 Interested in more accelerators? Reach out to your AWS account team for information about additional solutions available for deployment as part of engineering engagements.

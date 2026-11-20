@@ -37,6 +37,8 @@ sandbox.
   `/opt/sandbox`, one Dockerfile stage per layer on top of its parent's.
   `scripts/sandbox_environments.py` validates the layers, locks them
   (`make lock`) and generates the catalog (`npm run environments:catalog`).
+  `download-models.py` puts an environment's pretrained models into a
+  read-only Hugging Face Hub cache at build time.
 - `skills/scientific-computing-sandbox/SKILL.md` is optional agent guidance. No code reads it;
   a unit test checks that it names every tool and environment.
 
@@ -47,7 +49,7 @@ sandbox.
 | `make test-unit` | Type-check, CDK and Lambda unit tests, and `uv run --frozen pytest` in `containers/sandbox`; no AWS or container engine |
 | `make test-container SANDBOX_ENVIRONMENT=<id>` | Build one arm64 image (default `chem`), run it on loopback, check it is not root, and smoke-test it |
 | `make test-containers` | `make test-container` for every deployed environment, then `make image-report` |
-| `make lock` | Re-resolve every layer's hashed `requirements.txt` for linux/arm64 (needs PyPI) and regenerate the catalog |
+| `make lock` | Re-resolve every layer's hashed `requirements.txt` for linux/arm64 (needs PyPI), pin models in `models.lock` (needs Hugging Face) and regenerate the catalog |
 | `npm run environments:catalog` | Regenerate `lib/sandbox/catalog.json` and the README environment table |
 | `npm run tools:snapshot` | Regenerate `lib/tools/server-tools.json` from the server |
 
@@ -97,6 +99,11 @@ Run `make test-container` for each affected environment (or
 
 ## Environments, catalog and image
 
+- Layers form trees. Most build on `general`; `agbase` (CPU-only PyTorch
+  and AutoGluon Tabular, not deployed) is a second root for `timeseries` and
+  `tabular`, because AutoGluon 1.6 requires pandas<2.4 and `general` pins
+  pandas 3. Start a new root only for such a conflict. Roots that are
+  deployed sort first, so `general` stays the first catalog entry.
 - Each layer's own packages are exactly pinned in
   `environments/<id>/pyproject.toml`. `make lock` resolves them with
   `uv pip compile` for linux/arm64, passing the parent's `requirements.txt`
@@ -114,8 +121,28 @@ Run `make test-container` for each affected environment (or
   `[[tool.uv.index]]` and a `[tool.uv.sources]` entry for that one direct
   dependency; `make lock` writes the package's page on that index into the
   lock as a `--find-links` line. Never use `--extra-index-url`: uv would look
-  up every package there first. No environment currently does this, and no
-  environment may lock `torch` or a GPU build (pytests check both).
+  up every package there first. `agbase` takes `torch==<version>+cpu` from
+  `https://download.pytorch.org/whl/cpu` this way: PyPI's Linux torch wheels
+  depend on CUDA, cuDNN, NCCL and Triton. Descendant locks repeat the
+  `--find-links` line and the hashes (`make lock` passes the ancestor's
+  `pyproject.toml` so uv sees the source). Only `agbase` and its descendants
+  may lock `torch`, only a `+cpu` build, and no layer may lock a GPU build
+  (`nvidia-*`, `cuda-*`, `triton`, `jaxlib`); pytests check all three.
+- Pretrained weights are listed in `[[tool.code-sandbox.models]]` (repo,
+  sorted files, summary). `make lock` writes `models.lock` with each repo's
+  commit and license and each file's size and SHA-256, keeping a locked
+  commit unless `--upgrade`. It accepts only openly downloadable models under
+  `ALLOWED_MODEL_LICENSES` (Apache-2.0, BSD-3-Clause, MIT): never add a model
+  under a non-commercial or custom (`other`) license. A `models-<id>` stage
+  (`FROM python-base`) runs `download-models.py`, which fetches each file
+  from that commit, checks it and writes the Hub cache layout
+  (`models--<owner>--<name>/{refs/main,snapshots/<commit>/...}`). The
+  `env-<id>` stage copies the cache to `/opt/models/hub` (root-owned) before
+  installing packages. `child_env()` sets `HF_HUB_CACHE`, `HF_HUB_OFFLINE=1`
+  and `HF_HUB_DISABLE_TELEMETRY=1` in every environment. Pytests check the
+  locks against the definitions, the licenses and the Dockerfile stages; the
+  smoke test checks the cache and runs every model with the network blocked.
+  Model weights count against the image size limit.
 - Layers install with `uv pip install --require-hashes` into `/opt/sandbox`
   (`install-environment.sh`, with `build-requirements.txt` as hashed build
   constraints for the pure-Python source distributions). Root owns
@@ -123,7 +150,7 @@ Run `make test-container` for each affected environment (or
   server's environment or server packages into `/opt/sandbox` (the smoke test
   checks both directions).
 - `[tool.code-sandbox]` (title, parent, use-for, notes, packages with
-  summary and import name, programs with a check command) and
+  summary and import name, programs with a check command, models) and
   `project.description` are what agents read through `list_environments`, the
   `environment` argument, `get_sandbox_info` and the Runtime descriptions.
   Keep them accurate. Never hand-edit `lib/sandbox/catalog.json` or the README
@@ -133,8 +160,12 @@ Run `make test-container` for each affected environment (or
 - Keep the base image pinned by digest, the process non-root (uid 10001), and
   every image `linux/arm64` and under AgentCore Runtime's compressed image
   limit for the platform version (2 GB on V1; `make image-report` measures
-  the compressed size). `sctraj` is the largest, about 1.7 GB uncompressed
-  and 0.5 GB compressed. Keep one
+  the compressed size). `timeseries` is the largest, about 3.6 GB
+  uncompressed and 1.6 GB compressed, then `tabular` (2.3 GB and 0.8 GB);
+  most of it is PyTorch and model weights, so check the size before adding
+  a model. Measure a model's speed on 2 vCPU before adding it: Mitra was
+  dropped from `tabular` because its bfloat16 inference took 247 s for a
+  300-row fit and 200-row prediction on a deployed sandbox (TabICL: 7.3 s). Keep one
   `env-<id>` stage per layer, `FROM env-<parent>` (a pytest checks this), with
   system libraries only in the stage that needs them (`libxrender1`,
   `libxext6` and `libexpat1` for `rdkit.Chem.Draw` in `env-chem`). The server

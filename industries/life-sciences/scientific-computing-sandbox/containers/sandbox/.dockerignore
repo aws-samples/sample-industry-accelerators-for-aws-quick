@@ -3,7 +3,9 @@
 !requirements.txt
 !build-requirements.txt
 !install-environment.sh
+!download-models.py
 !src/**
 !environments/*/pyproject.toml
 !environments/*/requirements.txt
+!environments/*/models.lock
 src/**/__pycache__
