@@ -84,7 +84,7 @@ export class SandboxTools extends Construct {
       description: 'AgentCore Gateway REQUEST interceptor that verifies the access token and passes on its sub',
       entry: path.join(LAMBDA_DIR, 'caller-identity-interceptor', 'index.ts'),
       handler: 'handler',
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: 256,
       timeout: Duration.seconds(10),
@@ -105,7 +105,7 @@ export class SandboxTools extends Construct {
       description: 'Routes each user to their own code sandbox Runtime session and forwards tool calls into it',
       entry: path.join(LAMBDA_DIR, 'sandbox-tools', 'index.ts'),
       handler: 'handler',
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_26_X,
       architecture: lambda.Architecture.ARM_64,
       memorySize: 512,
       // Synchronous sandbox calls run up to 600 s, plus a cold start of the user's microVM.

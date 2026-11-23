@@ -1,17 +1,16 @@
-# Checks every hash-locked Python requirements file against the OSV vulnerability database when a lock changes, and
-# weekly, so that newly published advisories for already locked packages show up too. Fails on any known
-# vulnerability; fix it in the lock (see "Environments, catalog and image" in the sandbox's AGENTS.md).
-#
-# The npm package-lock.json files are not scanned yet: aws-cdk-lib before 2.278.0 bundles minimatch 10.2.6
-# (GHSA-g3hv-75wg-m249), which npm overrides cannot replace. Add them once every app is on a fixed aws-cdk-lib.
+# Checks every hash-locked Python requirements file and every npm package-lock.json against the OSV vulnerability
+# database when a lock changes, and weekly, so that newly published advisories for already locked packages show up
+# too. Fails on any known vulnerability. Fix a Python finding in the lock (see "Environments, catalog and image" in
+# the sandbox's AGENTS.md), and an npm finding by upgrading the package or with an npm override (see "npm
+# `overrides`" in the root AGENTS.md).
 name: Dependency scan
 
 on:
   pull_request:
-    paths: ['**/*requirements.txt', '.github/workflows/dependency-scan.yml']
+    paths: ['**/*requirements.txt', '**/package-lock.json', '.github/workflows/dependency-scan.yml']
   push:
     branches: [main]
-    paths: ['**/*requirements.txt', '.github/workflows/dependency-scan.yml']
+    paths: ['**/*requirements.txt', '**/package-lock.json', '.github/workflows/dependency-scan.yml']
   schedule:
     - cron: '43 6 * * 1' # Mondays 06:43 UTC
   workflow_dispatch:
@@ -35,9 +34,9 @@ jobs:
             "https://github.com/google/osv-scanner/releases/download/${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
           echo "${OSV_SCANNER_SHA256}  /usr/local/bin/osv-scanner" | sha256sum -c -
           chmod +x /usr/local/bin/osv-scanner
-      - name: Scan the Python locks
+      - name: Scan the Python and npm locks
         run: |
           args=()
-          while IFS= read -r file; do args+=(-L "$file"); done < <(find industries templates -name '*requirements.txt' | sort)
+          while IFS= read -r file; do args+=(-L "$file"); done < <(find industries templates \( -name '*requirements.txt' -o -name package-lock.json \) -not -path '*/node_modules/*' -not -path '*/cdk.out/*' | sort)
           printf '%s\n' "${args[@]}" | grep -v '^-L$'
           osv-scanner scan source "${args[@]}"

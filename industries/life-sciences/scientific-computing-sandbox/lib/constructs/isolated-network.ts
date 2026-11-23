@@ -215,9 +215,18 @@ export class IsolatedNetwork extends Construct {
       true,
     );
     // The Lambda function that runs every AwsCustomResource in this stack, created by CDK with the managed policy.
+    const providerPath = `${Stack.of(this).node.path}/AWS${cr.AwsCustomResource.PROVIDER_FUNCTION_UUID.replace(/-/g, '')}`;
+    NagSuppressions.addResourceSuppressionsByPath(Stack.of(this), `${providerPath}/Resource`, [
+      {
+        id: 'AwsSolutions-L1',
+        reason:
+          'CDK chooses the AwsCustomResource provider function\'s runtime (nodejs24.x in aws-cdk-lib 2.278.0) and ' +
+          'does not let the stack set it. Our own functions use Node.js 26.',
+      },
+    ]);
     NagSuppressions.addResourceSuppressionsByPath(
       Stack.of(this),
-      `${Stack.of(this).node.path}/AWS${cr.AwsCustomResource.PROVIDER_FUNCTION_UUID.replace(/-/g, '')}/ServiceRole/Resource`,
+      `${providerPath}/ServiceRole/Resource`,
       [
         {
           id: 'AwsSolutions-IAM4',

@@ -148,7 +148,7 @@ AgentCore Gateway ──▶ REQUEST interceptor (Lambda): verifies the token aga
 | --- | --- |
 | `<projectName>-Network` | The isolated VPC: two subnets placed by AgentCore-supported Availability Zone ID with no route out; ECR API, ECR Docker and CloudWatch Logs interface endpoints and an S3 gateway endpoint, each with a restrictive policy; security groups; Route 53 Resolver DNS Firewall; flow logs of rejected traffic |
 | `<projectName>-Runtime` | Per environment: the container image asset, an AgentCore Runtime (MCP protocol, platform version V1, IAM inbound authorization, VPC network mode, idle timeout and maximum lifetime), its execution role, and a `<Environment>RuntimeArn` output |
-| `<projectName>-Gateway` | The AgentCore Gateway (MCP, `CUSTOM_JWT` authorizer, REQUEST interceptor) with one Lambda target, the interceptor and sandbox tools Lambdas (Node.js 24, arm64), the AgentCore interface endpoint, the runtime resource policies, the Gateway role, and the `GatewayUrl` output |
+| `<projectName>-Gateway` | The AgentCore Gateway (MCP, `CUSTOM_JWT` authorizer, REQUEST interceptor) with one Lambda target, the interceptor and sandbox tools Lambdas (Node.js 26, arm64), the AgentCore interface endpoint, the runtime resource policies, the Gateway role, and the `GatewayUrl` output |
 
 ### How a sandbox works
 

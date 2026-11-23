@@ -11,7 +11,7 @@
     "cdk": "cdk"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.277.0",
+    "aws-cdk-lib": "^2.278.0",
     "cdk-nag": "^2.38.2",
     "constructs": "^10.8.1"
   },
@@ -21,7 +21,7 @@
     "@types/aws-lambda": "^8.10.164",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.5",
-    "aws-cdk": "^2.1148.1",
+    "aws-cdk": "^2.1149.0",
     "esbuild": "^0.28.2",
     "jest": "^30.5.2",
     "ts-jest": "^29.4.15",
