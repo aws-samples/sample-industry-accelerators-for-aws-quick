@@ -78,6 +78,29 @@ def test_rejects_a_file_whose_hash_does_not_match(tmp_path: Path, served: dict[s
     assert not list((tmp_path / "hub").rglob("config.json*"))
 
 
+def test_retries_a_truncated_download(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A body cut short raises http.client.IncompleteRead, which is not an OSError; it is retried like one."""
+    body = b"weights"
+    attempts: list[str] = []
+
+    class Truncated(io.BytesIO):
+        def read(self, size: int = -1) -> bytes:
+            raise dl.http.client.IncompleteRead(b"we", len(body) - 2)
+
+    def fake_open(url: str, timeout: int):
+        attempts.append(url)
+        return Truncated() if len(attempts) == 1 else io.BytesIO(body)
+
+    monkeypatch.setattr(dl.OPENER, "open", fake_open)
+    monkeypatch.setattr(dl.time, "sleep", lambda _: None)
+    cache = tmp_path / "hub"
+    dl.download(_lock(tmp_path, {"model.safetensors": body}), cache)
+
+    assert len(attempts) == 2
+    assert (cache / "models--owner--model-1" / "snapshots" / REVISION / "model.safetensors").read_bytes() == body
+    assert not list(cache.rglob("*.partial"))
+
+
 @pytest.mark.parametrize(
     "overrides",
     [

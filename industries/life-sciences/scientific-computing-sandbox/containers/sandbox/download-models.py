@@ -17,6 +17,7 @@ The Dockerfile runs this in a separate stage and copies only the cache into the 
 """
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -92,7 +93,8 @@ def fetch(url: str, dest: Path, size: int, sha256: str) -> None:
                     digest.update(chunk)
                     received += len(chunk)
                     out.write(chunk)
-        except OSError as err:
+        # http.client.HTTPException covers a truncated body (IncompleteRead), which is not an OSError.
+        except (OSError, http.client.HTTPException) as err:
             partial.unlink(missing_ok=True)
             if attempt == ATTEMPTS:
                 raise SystemExit(f"{url}: download failed: {err}") from err
