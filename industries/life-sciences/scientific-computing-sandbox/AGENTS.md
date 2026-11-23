@@ -110,7 +110,8 @@ Run `make test-container` for each affected environment (or
   as an input, so a child never changes a parent pin (a pytest checks this).
   If a child cannot resolve against a parent pin, report the conflict instead
   of loosening the parent. Bound transitive dependencies in a layer's
-  `constraints.txt` only when needed (as `python-dateutil<3` in `general`).
+  `constraints.txt` only when needed (as `python-dateutil<3` in `general`,
+  or `tornado>=6.6.1` in `sctraj` for a security fix).
 - A layer's `overrides.txt` (`uv pip compile --overrides`) may replace a
   dependency's declared requirement only for a security fix that an exact
   upstream pin blocks, after checking the dependent does not rely on the old

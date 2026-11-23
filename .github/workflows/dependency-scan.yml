@@ -1,0 +1,43 @@
+# Checks every hash-locked Python requirements file against the OSV vulnerability database when a lock changes, and
+# weekly, so that newly published advisories for already locked packages show up too. Fails on any known
+# vulnerability; fix it in the lock (see "Environments, catalog and image" in the sandbox's AGENTS.md).
+#
+# The npm package-lock.json files are not scanned yet: aws-cdk-lib before 2.278.0 bundles minimatch 10.2.6
+# (GHSA-g3hv-75wg-m249), which npm overrides cannot replace. Add them once every app is on a fixed aws-cdk-lib.
+name: Dependency scan
+
+on:
+  pull_request:
+    paths: ['**/*requirements.txt', '.github/workflows/dependency-scan.yml']
+  push:
+    branches: [main]
+    paths: ['**/*requirements.txt', '.github/workflows/dependency-scan.yml']
+  schedule:
+    - cron: '43 6 * * 1' # Mondays 06:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OSV_SCANNER_VERSION: v2.7.1
+  # SHA-256 of osv-scanner_linux_amd64 for that version, from the release's osv-scanner_SHA256SUMS.
+  OSV_SCANNER_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+
+jobs:
+  osv-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install osv-scanner
+        run: |
+          curl -fsSL -o /usr/local/bin/osv-scanner \
+            "https://github.com/google/osv-scanner/releases/download/${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SCANNER_SHA256}  /usr/local/bin/osv-scanner" | sha256sum -c -
+          chmod +x /usr/local/bin/osv-scanner
+      - name: Scan the Python locks
+        run: |
+          args=()
+          while IFS= read -r file; do args+=(-L "$file"); done < <(find industries templates -name '*requirements.txt' | sort)
+          printf '%s\n' "${args[@]}" | grep -v '^-L$'
+          osv-scanner scan source "${args[@]}"

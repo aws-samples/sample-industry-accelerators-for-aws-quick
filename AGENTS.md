@@ -63,6 +63,11 @@ npx cdk synth -c jwtDiscoveryUrl=https://example.com/.well-known/openid-configur
 `make synth` from the root so each app's `cdk.out` has current cdk-nag
 reports.
 
+GitHub Actions also runs `.github/workflows/dependency-scan.yml`, which
+checks every `*requirements.txt` with osv-scanner when a lock changes and
+weekly, and fails on any known vulnerability. Fix findings in the lock (for a
+transitive dependency, with a bound in the layer's `constraints.txt`).
+
 Do not run `make deploy`, `make destroy`, `cdk deploy`, `cdk destroy` or
 `make test-integration` without explicit approval for the target account and
 Region. Those commands change or call real AWS resources.
