@@ -260,6 +260,11 @@ test/integration/                     Tests against the deployed stacks
    files to take and a summary for agents (see
    `environments/autogluon/pyproject.toml`). Only models under Apache-2.0,
    BSD-3-Clause or MIT can be locked, and they must fit the image size limit.
+   Before adding or upgrading a model, check who owns the repository, its
+   recent commit history, and the licence text in its files (`make lock`
+   checks only the licence tag), and prefer models whose weights are in
+   safetensors, or that the loading library opens with
+   `torch.load(weights_only=True)`.
 2. Run `make lock` (needs access to PyPI, and to Hugging Face for models). It
    resolves the layer against its parent's lock, so the parent's pins stay
    unchanged, pins each model's commit and file hashes in `models.lock`, and
@@ -281,7 +286,29 @@ test/integration/                     Tests against the deployed stacks
 
 To change an environment's packages, edit its `pyproject.toml` and run
 `make lock`. Only that environment's image and those of its descendants
-change on the next deploy.
+change on the next deploy. Review the version changes in the lock diff before
+you commit it: the image build trusts exactly these files and hashes.
+
+### Remove or rename an environment in an existing deployment
+
+The Gateway stack imports each runtime's ARN from the Runtime stack, and
+CloudFormation does not delete an export that another stack still imports.
+A plain `make deploy` after removing an environment therefore fails and rolls
+back. Deploy in three steps instead:
+
+1. Deploy a version that has both the new environments and the ones you are
+   removing (for a rename, the old and the new ID), so that every runtime
+   the Gateway will need exists.
+2. Remove the old environments, then update only the Gateway stack:
+   `npx cdk deploy <projectName>-Gateway --exclusively` with your usual
+   context arguments. The Gateway stops using the old runtimes.
+3. Run `make deploy` to delete the old runtimes.
+
+Do not destroy and recreate the Gateway stack to get past the error: that
+gives the Gateway a new URL, which breaks the audience your identity provider
+and every AWS Quick connector use. Users lose the files in the removed
+environments' sandboxes. Choose **Sync** on the AWS Quick connector
+afterwards.
 
 ## Prerequisites
 

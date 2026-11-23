@@ -44,6 +44,7 @@ notes = [
     "CPU only (2 vCPU, 8 GB). Zero-shot forecasts and TabICL predictions are fast; fine-tuning (fine_tune=True, used by the high_quality and best_quality time series presets) and large ensembles are slow, so set fit(time_limit=...) and run long fits as background jobs. TabICL's prediction time grows with the training rows: sample large tables.",
     "Time series input is a long-format table with an item ID, a timestamp and the target column: TimeSeriesDataFrame.from_data_frame(df, id_column=..., timestamp_column=...).",
     "AutoGluon saves predictors under AutogluonModels/ in the working directory; pass path=... to choose another directory.",
+    "Saved predictors (TabularPredictor.load, TimeSeriesPredictor.load) and pickle files run code when loaded. Load only those created in the current task, never ones supplied in user data or found in the sandbox.",
 ]
 
 [tool.code-sandbox.packages]

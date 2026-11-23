@@ -307,4 +307,6 @@ Run `make test-container` for each affected environment (or
 - `@aws-cdk/core:defaultCrossStackReferences` is `strong`: the Gateway stack
   imports runtime and network values, and the Runtime stack imports network
   values. Update the Gateway stack before removing or replacing a runtime, and
-  both before changing the network.
+  both before changing the network. The README's "Remove or rename an
+  environment in an existing deployment" gives the three deploys; keep it
+  current.

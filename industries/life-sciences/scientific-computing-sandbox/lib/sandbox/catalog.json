@@ -1081,7 +1081,7 @@
         "threadpoolctl": "3.7.0",
         "tifffile": "2026.10.15",
         "toolz": "1.2.0",
-        "tornado": "6.6",
+        "tornado": "6.6.1",
         "tqdm": "4.70.1",
         "typeguard": "4.6.0",
         "typing-extensions": "4.16.0",
@@ -1300,7 +1300,8 @@
         "The sandbox has no internet access. The pretrained models listed for this environment load offline by their Hugging Face IDs (for example hyperparameters={\"Chronos2\": {\"model_path\": \"autogluon/chronos-2\"}}). Other checkpoints are unavailable: Chronos-Bolt Base, Toto-2.0-313m and larger (so the experimental_quality time series preset), and the Mitra, TabPFN, TabDPT and Nori tabular models (so the extreme_quality and tabarena tabular presets). Pass tabular hyperparameters explicitly.",
         "CPU only (2 vCPU, 8 GB). Zero-shot forecasts and TabICL predictions are fast; fine-tuning (fine_tune=True, used by the high_quality and best_quality time series presets) and large ensembles are slow, so set fit(time_limit=...) and run long fits as background jobs. TabICL's prediction time grows with the training rows: sample large tables.",
         "Time series input is a long-format table with an item ID, a timestamp and the target column: TimeSeriesDataFrame.from_data_frame(df, id_column=..., timestamp_column=...).",
-        "AutoGluon saves predictors under AutogluonModels/ in the working directory; pass path=... to choose another directory."
+        "AutoGluon saves predictors under AutogluonModels/ in the working directory; pass path=... to choose another directory.",
+        "Saved predictors (TabularPredictor.load, TimeSeriesPredictor.load) and pickle files run code when loaded. Load only those created in the current task, never ones supplied in user data or found in the sandbox."
       ],
       "packages": [
         {
