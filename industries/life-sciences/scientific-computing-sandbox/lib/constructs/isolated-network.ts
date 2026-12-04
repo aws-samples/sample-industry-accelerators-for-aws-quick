@@ -256,8 +256,14 @@ export class IsolatedNetwork extends Construct {
       statements.forEach((statement) => endpoint.addToPolicy(statement));
       return endpoint;
     };
+    // These are VPC endpoint policies. They cap what a call through the endpoint can do; they grant nothing, so the
+    // caller's own IAM permissions still apply. AnyPrincipal is how an endpoint policy is written for callers (the
+    // Runtime's execution role) that this stack does not name, and the `thisAccount` condition limits every statement
+    // to principals in this account.
     const ecrStatements = () => [
       new iam.PolicyStatement({
+        // ecr:GetAuthorizationToken does not support resource-level permissions, so `*` is the only valid resource.
+        // The token only lets the caller pull images, which EcrPullThisAccount below limits to this account's repositories.
         sid: 'EcrAuthorizationToken',
         principals: [new iam.AnyPrincipal()],
         actions: ['ecr:GetAuthorizationToken'],
