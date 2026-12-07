@@ -1,0 +1,10 @@
+# GHSA-3924-r96c-gp9w (minimatch matcher-cache poisoning through a `__proto__` key in the options object).
+# The fixed minimatch 11.0.10 is installed at the top level through the `overrides` in package.json. The copy that
+# aws-cdk-lib bundles (node_modules/aws-cdk-lib/node_modules/minimatch, 11.0.9) can't be overridden, and
+# aws-cdk-lib 2.278.0 is the latest release. It only runs at synth time on the developer's machine or in CI and
+# is called with options that the CDK itself builds, not with untrusted input. Remove this entry when
+# aws-cdk-lib bundles minimatch 11.0.10 or later; the date makes the scan fail again if nobody has.
+[[IgnoredVulns]]
+id = "GHSA-3924-r96c-gp9w"
+effectiveUntil = 2027-01-15
+reason = "Bundled in aws-cdk-lib, which has no release with the fix yet; synth-time only, no untrusted options."
