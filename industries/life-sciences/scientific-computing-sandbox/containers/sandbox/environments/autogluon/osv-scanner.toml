@@ -1,0 +1,26 @@
+# orjson 3.13.0 (a dependency of mlforecast, through AutoGluon time series) has four advisories: key-cache hash
+# collisions and a use-after-free in orjson.loads(), and two heap overflows in orjson.dumps(). 3.13.0 is the latest
+# release and every advisory lists it as the last affected version, so no fix exists yet. Nothing in this repository
+# imports orjson; it is reached only through the AutoGluon and mlforecast libraries inside the sandbox, where
+# the code that runs is the user's own. Remove these entries once orjson publishes a fixed release and the lock
+# is updated; the date makes the scan fail again if nobody has.
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4403"
+effectiveUntil = 2027-01-15
+reason = "No fixed orjson release exists yet (GHSA-8w9h-qcf8-jg86); only reached through AutoGluon/mlforecast in the sandbox."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4404"
+effectiveUntil = 2027-01-15
+reason = "No fixed orjson release exists yet (GHSA-gxwc-9pfr-x84p); only reached through AutoGluon/mlforecast in the sandbox."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4405"
+effectiveUntil = 2027-01-15
+reason = "No fixed orjson release exists yet (GHSA-xx49-6mph-j9xm); only reached through AutoGluon/mlforecast in the sandbox."
+
+[[IgnoredVulns]]
+id = "PYSEC-2026-4406"
+effectiveUntil = 2027-01-15
+reason = "No fixed orjson release exists yet (GHSA-x24x-6cph-g679); only reached through AutoGluon/mlforecast in the sandbox."
