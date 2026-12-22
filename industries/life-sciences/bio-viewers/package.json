@@ -12,7 +12,7 @@
     "tools:snapshot": "cd containers/bio-viewers && uv run --frozen python scripts/tools_snapshot.py > ../../lib/tools/bio-viewers-tools.json"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.278.0",
+    "aws-cdk-lib": "^2.279.0",
     "cdk-nag": "^2.38.2",
     "constructs": "^10.8.1"
   },
